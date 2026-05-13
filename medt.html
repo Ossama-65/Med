@@ -1,0 +1,3013 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>MedSyn'IA — Démo live (à enregistrer)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="screens.css" />
+<style>
+:root {
+  --blue: #0B3D91;
+  --blue-50: #eaf0fb;
+  --mint: #00C2A8;
+  --mint-50: #e1f7f3;
+  --off-white: #FAFBFC;
+  --paper: #ffffff;
+  --ink: #1A1F2E;
+  --ink-60: #5a6072;
+  --ink-30: #c2c6d0;
+  --ink-15: #e6e8ee;
+  --orange: #FF6B35;
+}
+* { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+html, body { margin: 0; padding: 0; height: 100%; background: var(--off-white); font-family: 'Inter', system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+
+/* —— Scaling stage: 1920x1080 design size, scaled to viewport —— */
+.stage-wrap { width: 100vw; height: 100vh; position: relative; overflow: hidden; background: var(--off-white); }
+.stage {
+  width: 1920px; height: 1080px;
+  background: var(--off-white);
+  position: absolute;
+  top: 50%; left: 50%;
+  transform-origin: 0 0;
+  flex-shrink: 0;
+}
+
+/* —— Top OS-ish chrome (optional, looks like a recording) —— */
+.os-bar {
+  height: 56px;
+  background: #0e1d3f;
+  display: flex; align-items: center; padding: 0 24px;
+  gap: 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.os-bar .dots { display: flex; gap: 8px; }
+.os-bar .dots i { width: 14px; height: 14px; border-radius: 50%; background: #404a66; display: block; }
+.os-bar .dots i:nth-child(1) { background: #ff5f56; }
+.os-bar .dots i:nth-child(2) { background: #ffbd2e; }
+.os-bar .dots i:nth-child(3) { background: #27c93f; }
+.os-bar .urlbar {
+  flex: 1; max-width: 720px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 10px 16px;
+  color: rgba(255,255,255,0.7);
+  font-size: 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+.os-bar .urlbar .lock { color: var(--mint); }
+.os-bar .right { color: rgba(255,255,255,0.5); font-size: 14px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
+.os-bar .rec-badge { background: var(--orange); color: white; padding: 5px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; letter-spacing: 0.1em; display: flex; align-items: center; gap: 8px; }
+.os-bar .rec-badge i { width: 8px; height: 8px; border-radius: 50%; background: white; animation: pulse 1.2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+/* —— App shell —— */
+.app {
+  height: 1080px;
+  display: flex;
+  background: var(--paper);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  background: #f4f6fa;
+  border-right: 1px solid var(--ink-15);
+  padding: 32px 20px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.sidebar .brand {
+  display: flex; align-items: center; gap: 12px;
+  font-weight: 700; font-size: 22px; color: var(--ink);
+  margin-bottom: 32px;
+}
+.sidebar .brand .glyph { width: 30px; height: 30px; border-radius: 8px; background: var(--blue); position: relative; }
+.sidebar .brand .glyph::after { content: ""; position: absolute; inset: 5px; border-radius: 3px; border: 2.5px solid var(--mint); border-right: 0; border-top: 0; transform: rotate(-45deg); }
+.sidebar .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-30); margin: 16px 12px 4px; }
+.sidebar .nav-item {
+  padding: 12px 14px; border-radius: 10px;
+  color: var(--ink-60);
+  display: flex; align-items: center; gap: 12px;
+  font-size: 16px; font-weight: 500;
+  transition: background 0.2s;
+}
+.sidebar .nav-item.active { background: white; color: var(--blue); font-weight: 600; box-shadow: 0 2px 6px rgba(11,61,145,0.08); }
+.sidebar .nav-item .ico { width: 18px; height: 18px; border-radius: 4px; background: var(--ink-30); flex-shrink: 0; }
+.sidebar .nav-item.active .ico { background: var(--blue); }
+.sidebar .spacer { flex: 1; }
+.sidebar .user-card { background: white; border: 1px solid var(--ink-15); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 12px; }
+.sidebar .user-card .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+.sidebar .user-card .uinfo { font-size: 13px; }
+.sidebar .user-card .uinfo .uname { font-weight: 600; color: var(--ink); }
+.sidebar .user-card .uinfo .urole { color: var(--ink-60); }
+
+/* Main area */
+.main { flex: 1; display: flex; flex-direction: column; }
+
+/* Topbar */
+.topbar {
+  padding: 22px 36px;
+  border-bottom: 1px solid var(--ink-15);
+  display: flex; justify-content: space-between; align-items: center;
+  background: white;
+}
+.topbar .patient-block { display: flex; align-items: center; gap: 16px; }
+.topbar .pavatar { width: 48px; height: 48px; border-radius: 50%; background: var(--blue-50); color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+.topbar .pname { font-weight: 600; color: var(--ink); font-size: 20px; letter-spacing: -0.01em; }
+.topbar .pmeta { color: var(--ink-60); font-size: 15px; margin-top: 2px; }
+
+.topbar .right-block { display: flex; align-items: center; gap: 28px; }
+.topbar .recording {
+  display: flex; align-items: center; gap: 14px;
+  background: #fff5ef;
+  border: 1px solid #ffd9c4;
+  padding: 10px 18px;
+  border-radius: 999px;
+  color: var(--orange);
+  font-weight: 600;
+  font-size: 16px;
+}
+.topbar .recording .rec-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); animation: pulse 1.2s infinite; box-shadow: 0 0 0 0 rgba(255,107,53,0.4); }
+.topbar .recording .timer { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; font-weight: 600; }
+.topbar .waveform { display: flex; align-items: center; gap: 3px; height: 28px; }
+.topbar .waveform i { width: 3px; background: var(--orange); border-radius: 2px; display: block; }
+
+/* Content grid */
+.content {
+  flex: 1;
+  padding: 32px 36px 32px 36px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  background: var(--off-white);
+  min-height: 0;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--ink-15);
+  border-radius: 14px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+  position: relative;
+}
+.panel h3 {
+  margin: 0;
+  font-size: 15px; font-weight: 600;
+  color: var(--ink-60); letter-spacing: 0.14em; text-transform: uppercase;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.panel h3 .tag {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--ink-15);
+  color: var(--ink-60);
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel h3 .tag.live { background: #fff5ef; color: var(--orange); }
+.panel h3 .tag.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse 1.2s infinite; }
+.panel h3 .tag.ready { background: var(--mint-50); color: #006f60; }
+.panel h3 .tag.processing { background: var(--blue-50); color: var(--blue); }
+.panel h3 .tag.processing::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--blue); border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Transcription panel */
+.transcript {
+  display: block;
+  font-size: 19px; line-height: 1.55; color: var(--ink);
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 8px;
+}
+.transcript .line {
+  display: block;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  padding: 6px 0 6px 16px;
+  margin-bottom: 14px;
+  border-left: 3px solid transparent;
+}
+.transcript .line:last-child { margin-bottom: 0; }
+.transcript .line.visible { opacity: 1; transform: none; }
+.transcript .line.doc { border-left-color: var(--blue); }
+.transcript .line.pat { border-left-color: var(--mint); }
+.transcript .line .who {
+  display: inline;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+  margin-right: 12px;
+  vertical-align: 2px;
+}
+.transcript .line.doc .who { color: var(--blue); }
+.transcript .line.pat .who { color: #006f60; }
+.transcript .line .text { display: inline; color: var(--ink); font-size: 19px; line-height: 1.5; }
+.transcript .line .hl { background: var(--mint-50); color: var(--ink); padding: 2px 6px; border-radius: 4px; transition: background 0.4s; font-weight: 500; }
+.transcript .line .cursor { display: inline-block; width: 2px; height: 1em; background: var(--orange); margin-left: 2px; vertical-align: text-bottom; animation: blink 0.7s infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Doc panel */
+.doc {
+  flex: 1; overflow: hidden;
+  display: flex; flex-direction: column; gap: 14px;
+  font-size: 17px; line-height: 1.55;
+}
+.doc .doc-section {
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.doc .doc-section.visible { opacity: 1; transform: none; }
+.doc .doc-label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-60); margin-bottom: 6px; }
+.doc .doc-value { color: var(--ink); }
+.doc .doc-value strong { font-weight: 600; }
+.doc .typing { color: var(--ink-60); }
+
+/* Ordonnance subpanel */
+.rx {
+  margin-top: 6px;
+  border: 1px solid var(--mint);
+  background: #f4fbf9;
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.rx.visible { opacity: 1; transform: none; }
+.rx .rx-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #006f60; }
+.rx .rx-head .tag { background: var(--mint); color: white; padding: 3px 8px; border-radius: 4px; font-size: 11px; }
+.rx .rx-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: white; border-radius: 8px; font-size: 15px; }
+.rx .rx-row .mol { font-weight: 600; color: var(--ink); }
+.rx .rx-row .pos { color: var(--ink-60); font-family: 'JetBrains Mono', monospace; font-size: 13px; }
+
+/* Actions bar */
+.actions {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--ink-15);
+  display: flex; gap: 12px; align-items: center;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.actions.visible { opacity: 1; transform: none; }
+.actions .btn-primary {
+  padding: 14px 24px; border-radius: 10px;
+  background: var(--mint); color: white; font-weight: 600; font-size: 16px;
+  display: flex; align-items: center; gap: 10px;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0,194,168,0.18);
+}
+.actions .btn-primary.pulse::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 14px;
+  border: 2px solid var(--mint);
+  animation: ring 1.5s ease-out infinite;
+}
+@keyframes ring { 0% { transform: scale(0.95); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+.actions .btn-secondary {
+  padding: 14px 22px; border-radius: 10px;
+  border: 1px solid var(--ink-15); background: white; color: var(--ink-60); font-weight: 500; font-size: 16px;
+}
+.actions .ai-badge {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 8px;
+  color: var(--ink-60); font-size: 13px;
+}
+.actions .ai-badge .glyph { width: 16px; height: 16px; border-radius: 4px; background: var(--blue); }
+
+/* Completion overlay */
+.complete-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.95);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s;
+  z-index: 50;
+}
+.complete-overlay.visible { opacity: 1; }
+.complete-overlay .check {
+  width: 88px; height: 88px; border-radius: 50%;
+  background: var(--mint); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px; font-weight: 700;
+  animation: pop 0.5s ease-out;
+}
+@keyframes pop { 0% { transform: scale(0); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.complete-overlay .text { font-size: 28px; font-weight: 600; color: var(--ink); }
+.complete-overlay .sub { font-size: 18px; color: var(--ink-60); }
+.complete-overlay .savings {
+  margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px; color: var(--blue);
+  background: var(--blue-50); padding: 10px 18px; border-radius: 8px;
+}
+
+/* —— Floating controls (hide before recording or use OBS to crop) —— */
+.controls {
+  position: fixed;
+  bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: rgba(20,28,52,0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 999px;
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+  z-index: 1000;
+  font-family: 'Inter', sans-serif;
+  color: white;
+  font-size: 14px;
+}
+.controls button {
+  background: rgba(255,255,255,0.08);
+  border: 0; color: white;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+}
+.controls button:hover { background: rgba(255,255,255,0.18); }
+.controls button.primary { background: var(--mint); }
+.controls .divider { width: 1px; height: 20px; background: rgba(255,255,255,0.12); }
+.controls .speed { display: flex; gap: 4px; }
+.controls .speed button { padding: 7px 10px; font-size: 12px; }
+.controls .speed button.on { background: var(--blue); }
+.controls .hint { color: rgba(255,255,255,0.5); font-size: 12px; padding: 0 8px; }
+
+/* Hide controls toggle */
+body.recording .controls { display: none; }
+body.recording .stage-wrap { background: var(--off-white); }
+
+/* —— Document modal (ordonnance, CR, lettre preview) —— */
+.doc-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 22, 47, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.doc-modal.visible { opacity: 1; pointer-events: auto; }
+.doc-modal .paper {
+  width: 760px; max-height: 880px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.1);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.3s ease;
+}
+.doc-modal.visible .paper { transform: none; }
+.doc-modal .modal-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px;
+  background: #f4f6fa;
+  border-bottom: 1px solid var(--ink-15);
+}
+.doc-modal .modal-head .title {
+  font-size: 14px; font-weight: 600; color: var(--ink-60);
+  letter-spacing: 0.14em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 12px;
+}
+.doc-modal .modal-head .title .ai-pill {
+  background: var(--blue-50); color: var(--blue);
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 11px; letter-spacing: 0.1em;
+  display: flex; align-items: center; gap: 6px;
+}
+.doc-modal .modal-head .title .ai-pill::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--mint);
+}
+.doc-modal .modal-actions { display: flex; gap: 8px; align-items: center; }
+.doc-modal .modal-actions button {
+  background: white; border: 1px solid var(--ink-15);
+  padding: 8px 14px; border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: var(--ink-60);
+  display: flex; align-items: center; gap: 6px;
+  cursor: pointer;
+}
+.doc-modal .modal-actions button:hover { background: #fafbfc; color: var(--ink); }
+.doc-modal .modal-actions .close-btn {
+  width: 32px; height: 32px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--ink-60);
+  margin-left: 4px;
+}
+.doc-modal .modal-body {
+  flex: 1; overflow-y: auto;
+  padding: 38px 56px;
+  font-size: 15px; line-height: 1.55; color: var(--ink);
+}
+
+/* Prescription layout */
+.rx-doc .rx-letterhead {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--blue);
+}
+.rx-doc .rx-letterhead .doctor .dname {
+  font-size: 22px; font-weight: 700; color: var(--blue);
+  letter-spacing: -0.01em;
+}
+.rx-doc .rx-letterhead .doctor .dspec {
+  font-size: 13px; color: var(--ink-60); margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+.rx-doc .rx-letterhead .doctor .dline {
+  font-size: 12px; color: var(--ink-60); margin-top: 10px; line-height: 1.6;
+  font-family: 'JetBrains Mono', monospace;
+}
+.rx-doc .rx-letterhead .rpps {
+  text-align: right;
+  font-size: 12px; color: var(--ink-60);
+  font-family: 'JetBrains Mono', monospace; line-height: 1.7;
+}
+.rx-doc .rx-letterhead .rpps strong { color: var(--ink); font-weight: 600; }
+
+.rx-doc .rx-meta {
+  display: flex; justify-content: space-between;
+  margin: 24px 0 28px;
+  font-size: 14px;
+}
+.rx-doc .rx-meta .patient-info .pname-doc {
+  font-size: 18px; font-weight: 600; color: var(--ink);
+  margin-bottom: 4px;
+}
+.rx-doc .rx-meta .patient-info .pinfo {
+  color: var(--ink-60); line-height: 1.5;
+}
+.rx-doc .rx-meta .rx-date {
+  text-align: right; color: var(--ink-60);
+  font-family: 'JetBrains Mono', monospace;
+}
+.rx-doc .rx-date .place { font-weight: 600; color: var(--ink); }
+
+.rx-doc .rx-title {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-60);
+  text-align: center; margin: 18px 0 22px;
+  position: relative;
+}
+.rx-doc .rx-title::before, .rx-doc .rx-title::after {
+  content: ""; position: absolute; top: 50%; width: 30%; height: 1px; background: var(--ink-15);
+}
+.rx-doc .rx-title::before { left: 0; }
+.rx-doc .rx-title::after { right: 0; }
+
+.rx-doc .rx-list {
+  display: flex; flex-direction: column; gap: 18px;
+  margin-bottom: 36px;
+}
+.rx-doc .rx-item {
+  display: flex; gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--ink-15);
+}
+.rx-doc .rx-item:last-child { border-bottom: 0; }
+.rx-doc .rx-item .rx-num {
+  font-size: 22px; font-weight: 700; color: var(--blue);
+  line-height: 1; flex-shrink: 0; width: 26px;
+}
+.rx-doc .rx-item .rx-body { flex: 1; }
+.rx-doc .rx-item .rx-mol {
+  font-size: 17px; font-weight: 600; color: var(--ink);
+  margin-bottom: 4px;
+}
+.rx-doc .rx-item .rx-posol {
+  font-size: 14px; color: var(--ink-60); line-height: 1.6;
+}
+.rx-doc .rx-item .rx-posol strong { color: var(--ink); font-weight: 500; }
+
+.rx-doc .rx-footer {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ink-15);
+}
+.rx-doc .rx-mention {
+  font-size: 11px; color: var(--ink-60); line-height: 1.5;
+  max-width: 60%; font-style: italic;
+}
+.rx-doc .rx-signature {
+  text-align: center; min-width: 200px;
+}
+.rx-doc .rx-signature .sig-label {
+  font-size: 11px; color: var(--ink-60); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.rx-doc .rx-signature .sig-svg {
+  font-family: 'Caveat', 'Brush Script MT', cursive;
+  font-size: 32px; color: var(--blue);
+  line-height: 1; margin-bottom: 6px;
+  transform: rotate(-4deg) translateX(-6px);
+}
+.rx-doc .rx-signature .sig-stamp {
+  border: 1.5px solid var(--blue); color: var(--blue);
+  border-radius: 6px;
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 10px; letter-spacing: 0.1em;
+  font-family: 'JetBrains Mono', monospace;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+/* CR / Lettre share much of this */
+.cr-doc .cr-section { margin-bottom: 20px; }
+.cr-doc .cr-section h4 {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--blue);
+  margin: 0 0 6px; border-bottom: 1px solid var(--blue-50); padding-bottom: 4px;
+}
+.cr-doc .cr-section p { margin: 0; color: var(--ink); line-height: 1.6; }
+.cr-doc .cr-section ul { margin: 6px 0 0; padding-left: 22px; color: var(--ink); line-height: 1.7; }
+
+.list-row.ord:not(.head),
+.list-row.cr:not(.head),
+.list-row.let:not(.head),
+.list-row.pat:not(.head) { cursor: pointer; transition: background 0.15s; }
+.list-row.ord:not(.head):hover,
+.list-row.cr:not(.head):hover,
+.list-row.let:not(.head):hover,
+.list-row.pat:not(.head):hover { background: #fafbfc; }
+
+/* —— Patient dossier (wider modal) —— */
+.doc-modal.patient-modal .paper { width: 1080px; max-height: 940px; }
+.patient-doc { display: flex; flex-direction: column; gap: 24px; }
+.patient-doc .pat-header {
+  display: flex; gap: 24px; align-items: center;
+  padding-bottom: 22px; border-bottom: 1px solid var(--ink-15);
+}
+.patient-doc .pat-avatar-xl {
+  width: 84px; height: 84px; border-radius: 50%;
+  background: var(--blue); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700;
+  flex-shrink: 0;
+}
+.patient-doc .pat-id .pname-xl {
+  font-size: 28px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.patient-doc .pat-id .pmeta-xl {
+  font-size: 14px; color: var(--ink-60); margin-top: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.patient-doc .pat-tags-row {
+  display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;
+}
+.patient-doc .pat-tags-row .ptag {
+  font-size: 12px; padding: 4px 10px; border-radius: 6px;
+  background: var(--ink-15); color: var(--ink-60); font-weight: 500;
+}
+.patient-doc .pat-tags-row .ptag.chr { background: #fff5ef; color: var(--orange); }
+.patient-doc .pat-tags-row .ptag.suivi { background: var(--mint-50); color: #006f60; }
+.patient-doc .pat-quick { margin-left: auto; display: flex; gap: 14px; }
+.patient-doc .pat-quick .qstat {
+  text-align: center;
+  background: #fafbfc; border: 1px solid var(--ink-15);
+  padding: 12px 18px; border-radius: 10px;
+  min-width: 92px;
+}
+.patient-doc .pat-quick .qstat .qval {
+  font-size: 22px; font-weight: 700; color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+.patient-doc .pat-quick .qstat .qlbl {
+  font-size: 11px; color: var(--ink-60); letter-spacing: 0.1em;
+  text-transform: uppercase; margin-top: 2px;
+}
+
+.patient-doc .pat-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+}
+.patient-doc .pat-card {
+  background: #fafbfc; border: 1px solid var(--ink-15);
+  border-radius: 12px; padding: 18px 20px;
+}
+.patient-doc .pat-card h5 {
+  margin: 0 0 12px; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--blue);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.patient-doc .pat-card h5 .meta {
+  font-size: 11px; color: var(--ink-60); font-weight: 500;
+  letter-spacing: 0.06em; text-transform: none;
+}
+.patient-doc .pat-list { list-style: none; padding: 0; margin: 0; }
+.patient-doc .pat-list li {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 8px 0; border-bottom: 1px dashed var(--ink-15);
+  font-size: 14px;
+}
+.patient-doc .pat-list li:last-child { border-bottom: 0; }
+.patient-doc .pat-list li .k { color: var(--ink-60); }
+.patient-doc .pat-list li .v { color: var(--ink); font-weight: 500; text-align: right; }
+.patient-doc .pat-list li .v .sub { font-size: 11px; color: var(--ink-60); font-weight: 400; }
+
+.patient-doc .timeline { display: flex; flex-direction: column; gap: 14px; }
+.patient-doc .tl-item {
+  display: flex; gap: 14px; padding: 4px 0;
+  position: relative;
+}
+.patient-doc .tl-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--blue); margin-top: 6px; flex-shrink: 0;
+  box-shadow: 0 0 0 4px var(--blue-50);
+}
+.patient-doc .tl-item.mint .tl-dot { background: var(--mint); box-shadow: 0 0 0 4px var(--mint-50); }
+.patient-doc .tl-item.orange .tl-dot { background: var(--orange); box-shadow: 0 0 0 4px #fff5ef; }
+.patient-doc .tl-body { flex: 1; }
+.patient-doc .tl-date {
+  font-size: 11px; color: var(--ink-60); font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.06em;
+}
+.patient-doc .tl-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+.patient-doc .tl-detail { font-size: 13px; color: var(--ink-60); margin-top: 2px; line-height: 1.5; }
+
+.patient-doc .vitals-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.patient-doc .vital {
+  background: white; border: 1px solid var(--ink-15);
+  border-radius: 8px; padding: 10px 12px;
+}
+.patient-doc .vital .lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-60); }
+.patient-doc .vital .val { font-size: 18px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.patient-doc .vital .val .u { font-size: 11px; font-weight: 500; color: var(--ink-60); margin-left: 3px; }
+.patient-doc .vital .trd { font-size: 10px; margin-top: 2px; color: var(--mint); }
+.patient-doc .vital .trd.warn { color: var(--orange); }
+
+.patient-doc .chart {
+  height: 110px; width: 100%; margin-top: 10px;
+  display: block;
+}
+.patient-doc .ai-summary {
+  background: linear-gradient(135deg, var(--blue-50), #fafbfc);
+  border: 1px solid var(--blue-50);
+  border-left: 4px solid var(--blue);
+  border-radius: 10px;
+  padding: 16px 20px;
+  font-size: 14px; line-height: 1.6; color: var(--ink);
+}
+.patient-doc .ai-summary .ai-lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--blue); margin-bottom: 6px;
+  display: flex; align-items: center; gap: 8px;
+}
+.patient-doc .ai-summary .ai-lbl::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--mint);
+}
+/* —— Login screen —— */
+.login-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  background: var(--off-white);
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+.login-overlay.hidden { opacity: 0; pointer-events: none; }
+.login-overlay .login-left {
+  flex: 1.1;
+  background: linear-gradient(135deg, #0b3d91 0%, #1a5bb8 55%, #00c2a8 130%);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 64px 72px;
+  position: relative;
+  overflow: hidden;
+}
+.login-overlay .login-left::before {
+  content: "";
+  position: absolute;
+  top: -150px; right: -150px;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 194, 168, 0.35), transparent 70%);
+  pointer-events: none;
+}
+.login-overlay .login-left::after {
+  content: "";
+  position: absolute;
+  bottom: -200px; left: -200px;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 70%);
+  pointer-events: none;
+}
+.login-overlay .login-brand {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 28px; font-weight: 700; letter-spacing: -0.01em;
+  position: relative; z-index: 1;
+}
+.login-overlay .login-brand .glyph {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: white; position: relative;
+}
+.login-overlay .login-brand .glyph::after {
+  content: "";
+  position: absolute; inset: 8px; border-radius: 4px;
+  border: 3px solid var(--mint);
+  border-right: 0; border-top: 0;
+  transform: rotate(-45deg);
+}
+.login-overlay .login-pitch {
+  position: relative; z-index: 1;
+  max-width: 540px;
+}
+.login-overlay .login-pitch h2 {
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin: 0 0 24px;
+}
+.login-overlay .login-pitch h2 span { color: var(--mint); }
+.login-overlay .login-pitch p {
+  font-size: 20px; line-height: 1.5;
+  margin: 0;
+  color: rgba(255,255,255,0.85);
+}
+.login-overlay .login-stats {
+  display: flex; gap: 48px;
+  position: relative; z-index: 1;
+  padding-top: 32px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+.login-overlay .login-stats .stat .v {
+  font-size: 36px; font-weight: 700; color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.login-overlay .login-stats .stat .l {
+  font-size: 14px; color: rgba(255,255,255,0.75);
+  letter-spacing: 0.06em; margin-top: 2px;
+}
+.login-overlay .login-foot {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  display: flex; gap: 28px;
+  position: relative; z-index: 1;
+}
+.login-overlay .login-foot span { display: flex; align-items: center; gap: 8px; }
+.login-overlay .login-foot span::before {
+  content: "✓"; color: var(--mint); font-weight: 700;
+}
+
+.login-overlay .login-right {
+  flex: 1;
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  padding: 64px;
+}
+.login-overlay .login-box {
+  width: 100%; max-width: 480px;
+}
+.login-overlay .login-box .welcome {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--mint);
+  margin-bottom: 12px;
+}
+.login-overlay .login-box h1 {
+  font-size: 38px; font-weight: 700; color: var(--ink);
+  letter-spacing: -0.02em; margin: 0 0 8px;
+}
+.login-overlay .login-box .sub {
+  font-size: 17px; color: var(--ink-60);
+  margin-bottom: 36px;
+}
+.login-overlay .login-tabs {
+  display: flex; gap: 8px; padding: 4px;
+  background: var(--off-white);
+  border-radius: 12px;
+  margin-bottom: 28px;
+}
+.login-overlay .login-tab {
+  flex: 1; text-align: center;
+  padding: 12px 16px;
+  font-size: 14px; font-weight: 600;
+  color: var(--ink-60);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.login-overlay .login-tab.active {
+  background: white; color: var(--blue);
+  box-shadow: 0 2px 6px rgba(11,61,145,0.1);
+}
+.login-overlay .login-field { margin-bottom: 18px; }
+.login-overlay .login-field label {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  margin-bottom: 8px; display: block;
+}
+.login-overlay .login-field .input {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--ink-15);
+  border-radius: 10px;
+  background: white;
+  transition: border-color 0.2s;
+}
+.login-overlay .login-field .input:focus-within { border-color: var(--blue); }
+.login-overlay .login-field .input .ico {
+  color: var(--ink-60); font-size: 18px; flex-shrink: 0;
+}
+.login-overlay .login-field input {
+  flex: 1; border: 0; outline: 0;
+  font-size: 16px; color: var(--ink);
+  font-family: inherit;
+  background: transparent;
+}
+.login-overlay .login-field input::placeholder { color: var(--ink-30); }
+.login-overlay .login-field .toggle {
+  color: var(--ink-60); cursor: pointer; font-size: 13px; user-select: none;
+}
+.login-overlay .login-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.login-overlay .login-row label {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--ink-60); cursor: pointer;
+}
+.login-overlay .login-row label input { width: 16px; height: 16px; accent-color: var(--blue); }
+.login-overlay .login-row a { color: var(--blue); font-weight: 500; text-decoration: none; }
+.login-overlay .login-btn {
+  width: 100%;
+  padding: 16px 24px;
+  border: 0;
+  background: var(--blue);
+  color: white;
+  font-size: 16px; font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: inherit;
+  transition: background 0.2s, transform 0.1s;
+}
+.login-overlay .login-btn:hover { background: #0a3478; }
+.login-overlay .login-btn:active { transform: scale(0.99); }
+.login-overlay .login-or {
+  display: flex; align-items: center; gap: 14px;
+  margin: 24px 0;
+  font-size: 12px; color: var(--ink-60); letter-spacing: 0.1em; text-transform: uppercase;
+}
+.login-overlay .login-or::before, .login-overlay .login-or::after {
+  content: ""; flex: 1; height: 1px; background: var(--ink-15);
+}
+.login-overlay .login-cps {
+  width: 100%;
+  padding: 14px 20px;
+  background: white;
+  border: 1.5px solid var(--ink-15);
+  border-radius: 12px;
+  font-size: 15px; font-weight: 500; color: var(--ink);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s, background 0.2s;
+}
+.login-overlay .login-cps:hover { border-color: var(--blue); background: var(--blue-50); }
+.login-overlay .login-cps .cps-glyph {
+  width: 40px; height: 26px;
+  background: linear-gradient(135deg, #d4b656, #b89a35);
+  border-radius: 4px;
+  position: relative;
+  flex-shrink: 0;
+}
+.login-overlay .login-cps .cps-glyph::after {
+  content: "";
+  position: absolute;
+  left: 4px; top: 6px;
+  width: 11px; height: 9px;
+  border-radius: 1.5px;
+  background: linear-gradient(135deg, #f5d97e, #c4a04a);
+}
+.login-overlay .login-cps .cps-info { flex: 1; text-align: left; }
+.login-overlay .login-cps .cps-info .ct { font-weight: 600; font-size: 15px; color: var(--ink); }
+.login-overlay .login-cps .cps-info .cs { font-size: 12px; color: var(--ink-60); margin-top: 2px; }
+.login-overlay .login-cps .cps-arrow { color: var(--ink-60); }
+
+.login-overlay .login-footer {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 13px; color: var(--ink-60);
+}
+.login-overlay .login-footer a { color: var(--blue); font-weight: 500; text-decoration: none; }
+
+.login-overlay .login-secure {
+  position: absolute;
+  bottom: 24px; right: 36px;
+  font-size: 11px; color: var(--ink-30);
+  display: flex; align-items: center; gap: 8px;
+  letter-spacing: 0.08em;
+}
+.login-overlay .login-secure::before {
+  content: "🔒"; font-size: 14px;
+}
+
+/* CPS reading animation */
+.cps-reader {
+  position: absolute;
+  inset: 0;
+  background: rgba(11,61,145,0.96);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 28px;
+  z-index: 400;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.cps-reader.visible { opacity: 1; pointer-events: auto; }
+.cps-reader .reader-card {
+  width: 220px; height: 140px;
+  background: linear-gradient(135deg, #d4b656, #b89a35);
+  border-radius: 12px;
+  position: relative;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+  animation: cardFloat 1.5s ease-in-out infinite;
+}
+.cps-reader .reader-card::before {
+  content: ""; position: absolute;
+  left: 22px; top: 38px;
+  width: 50px; height: 38px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f5d97e, #c4a04a);
+}
+.cps-reader .reader-card::after {
+  content: "MedSyn'IA · CPS";
+  position: absolute;
+  bottom: 12px; left: 18px;
+  font-size: 9px; color: rgba(0,0,0,0.4);
+  letter-spacing: 0.1em;
+  font-family: 'JetBrains Mono', monospace;
+}
+@keyframes cardFloat {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50%     { transform: translateY(-8px) rotate(2deg); }
+}
+.cps-reader .reader-scan {
+  position: relative;
+  width: 220px; height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.cps-reader .reader-scan::after {
+  content: ""; position: absolute;
+  top: 0; left: -40%;
+  width: 40%; height: 100%;
+  background: var(--mint);
+  animation: scan 1.4s ease-in-out infinite;
+}
+@keyframes scan {
+  0%   { left: -40%; }
+  100% { left: 100%; }
+}
+.cps-reader .reader-text {
+  font-size: 22px; font-weight: 600;
+}
+.cps-reader .reader-sub {
+  font-size: 14px; color: rgba(255,255,255,0.7);
+  letter-spacing: 0.06em;
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+<div class="stage-wrap" id="stageWrap">
+  <div class="stage" id="stage">
+
+    <!-- ============ LOGIN OVERLAY ============ -->
+    <div class="login-overlay" id="loginOverlay">
+      <div class="login-left">
+        <div class="login-brand"><span class="glyph"></span> MedSyn'IA</div>
+        <div class="login-pitch">
+          <h2>L'assistant qui rédige <span>pendant que vous écoutez.</span></h2>
+          <p>Compte-rendu, ordonnance, codage CCAM — générés en temps réel, validés par vous. Votre cabinet, sans la paperasse.</p>
+        </div>
+        <div class="login-stats">
+          <div class="stat"><div class="v">1 h 09</div><div class="l">économisée / jour</div></div>
+          <div class="stat"><div class="v">12 400</div><div class="l">médecins équipés</div></div>
+          <div class="stat"><div class="v">98 %</div><div class="l">satisfaction</div></div>
+        </div>
+        <div class="login-foot">
+          <span>Agrément HDS</span>
+          <span>RGPD conforme</span>
+          <span>Données hébergées en France</span>
+        </div>
+        <div class="login-secure">CONNEXION SÉCURISÉE TLS 1.3 · CHIFFREMENT BOUT EN BOUT</div>
+      </div>
+
+      <div class="login-right">
+        <div class="login-box">
+          <div class="welcome">Bon retour</div>
+          <h1>Connexion praticien</h1>
+          <div class="sub">Accédez à votre espace MedSyn'IA pour reprendre vos consultations.</div>
+
+          <div class="login-tabs">
+            <div class="login-tab active" data-tab="email">Email &amp; mot de passe</div>
+            <div class="login-tab" data-tab="cps">Carte CPS</div>
+          </div>
+
+          <form id="loginForm">
+            <div class="login-field">
+              <label>Email professionnel</label>
+              <div class="input">
+                <span class="ico">✉</span>
+                <input type="email" id="loginEmail" value="jean.marechal@medsyn-ia.fr" autocomplete="email" />
+              </div>
+            </div>
+            <div class="login-field">
+              <label>Mot de passe</label>
+              <div class="input">
+                <span class="ico">🔑</span>
+                <input type="password" id="loginPwd" value="••••••••••••" autocomplete="current-password" />
+                <span class="toggle" id="togglePwd">Afficher</span>
+              </div>
+            </div>
+            <div class="login-row">
+              <label><input type="checkbox" checked /> Se souvenir de moi</label>
+              <a href="#">Mot de passe oublié ?</a>
+            </div>
+            <button class="login-btn" type="submit">Se connecter →</button>
+          </form>
+
+          <div class="login-or">ou</div>
+
+          <button class="login-cps" type="button" id="cpsBtn">
+            <span class="cps-glyph"></span>
+            <span class="cps-info">
+              <span class="ct">Authentification par Carte CPS</span>
+              <span class="cs">Insérez votre carte de professionnel de santé</span>
+            </span>
+            <span class="cps-arrow">→</span>
+          </button>
+
+          <div class="login-footer">
+            Pas encore de compte ? <a href="#">Demander un accès</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CPS reader overlay -->
+      <div class="cps-reader" id="cpsReader">
+        <div class="reader-card"></div>
+        <div class="reader-scan"></div>
+        <div class="reader-text">Lecture de la Carte CPS…</div>
+        <div class="reader-sub">RPPS 10100482719 · Dr Jean Maréchal</div>
+      </div>
+    </div>
+
+    <div class="app">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand"><span class="glyph"></span> MedSyn'IA</div>
+        <div class="section-label">Cabinet</div>
+        <div class="nav-item" data-screen="dashboard"><span class="ico"></span> Tableau de bord</div>
+        <div class="nav-item active" data-screen="consultation"><span class="ico"></span> Consultation</div>
+        <div class="nav-item" data-screen="agenda"><span class="ico"></span> Agenda</div>
+        <div class="section-label">Documents</div>
+        <div class="nav-item" data-screen="cr"><span class="ico"></span> Comptes-rendus</div>
+        <div class="nav-item" data-screen="ord"><span class="ico"></span> Ordonnances</div>
+        <div class="nav-item" data-screen="lettres"><span class="ico"></span> Lettres d'adressage</div>
+        <div class="section-label">Gestion</div>
+        <div class="nav-item" data-screen="facturation"><span class="ico"></span> Facturation</div>
+        <div class="nav-item" data-screen="patients"><span class="ico"></span> Patients</div>
+        <div class="spacer"></div>
+        <div class="user-card">
+          <div class="avatar">JM</div>
+          <div class="uinfo">
+            <div class="uname">Dr Jean Maréchal</div>
+            <div class="urole">Médecin généraliste</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <div class="main">
+
+        <!-- ============ CONSULTATION (auto-playing demo) ============ -->
+        <div class="screen screen-consultation active" data-screen="consultation">
+        <div class="topbar">
+          <div class="patient-block">
+            <div class="pavatar">MD</div>
+            <div>
+              <div class="pname">Marie Dubois, 58 ans</div>
+              <div class="pmeta">Patiente · suivi HTA · 4ᵉ visite · n° dossier 2024-0481</div>
+            </div>
+          </div>
+          <div class="right-block">
+            <div class="waveform" id="waveform"></div>
+            <div class="recording">
+              <span class="rec-dot"></span>
+              <span>Transcription</span>
+              <span class="timer" id="timer">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Transcription panel -->
+          <div class="panel">
+            <h3>Transcription temps réel <span class="tag live" id="tagLive">LIVE · IA en écoute</span></h3>
+            <div class="transcript" id="transcript"></div>
+          </div>
+
+          <!-- Document panel -->
+          <div class="panel">
+            <h3>Compte-rendu généré <span class="tag" id="tagDoc">EN ATTENTE</span></h3>
+            <div class="doc" id="doc">
+              <div class="doc-section" id="sec-motif">
+                <div class="doc-label">Motif</div>
+                <div class="doc-value">Suivi HTA — contrôle à 3 mois</div>
+              </div>
+              <div class="doc-section" id="sec-anam">
+                <div class="doc-label">Anamnèse</div>
+                <div class="doc-value"><span id="anam-text"></span></div>
+              </div>
+              <div class="doc-section" id="sec-exam">
+                <div class="doc-label">Examen clinique</div>
+                <div class="doc-value">TA = 138/82 mmHg · FC 78 bpm · auscultation cardio-pulmonaire RAS</div>
+              </div>
+              <div class="doc-section" id="sec-conclu">
+                <div class="doc-label">Conclusion &amp; conduite à tenir</div>
+                <div class="doc-value">HTA équilibrée. Investigations complémentaires des palpitations vespérales : Holter ECG sur 24 h. Réévaluation à 15 jours.</div>
+              </div>
+
+              <!-- Ordonnance inline -->
+              <div class="rx" id="rx">
+                <div class="rx-head">
+                  <span>Ordonnance pré-remplie</span>
+                  <span class="tag">IA</span>
+                </div>
+                <div class="rx-row">
+                  <span class="mol">Holter ECG ambulatoire 24 h</span>
+                  <span class="pos">CCAM · DEQP003</span>
+                </div>
+                <div class="rx-row">
+                  <span class="mol">Ramipril 5 mg</span>
+                  <span class="pos">1 cp / jour · 3 mois</span>
+                </div>
+              </div>
+
+              <div class="actions" id="actions">
+                <button class="btn-primary" id="btnSign">✓ Signer &amp; envoyer</button>
+                <button class="btn-secondary">Modifier</button>
+                <div class="ai-badge"><span class="glyph"></span> Généré en 1,2 s · vérifié</div>
+              </div>
+            </div>
+
+            <div class="complete-overlay" id="complete">
+              <div class="check">✓</div>
+              <div class="text">Documents envoyés.</div>
+              <div class="sub">Compte-rendu, ordonnance et codage CCAM transmis.</div>
+              <div class="savings">⏱ 9 min 14 s d'admin absorbées par l'IA</div>
+            </div>
+          </div>
+        </div>
+        </div><!-- /screen-consultation -->
+
+        <!-- ============ TABLEAU DE BORD ============ -->
+        <div class="screen screen-dashboard" data-screen="dashboard">
+          <div class="screen-header">
+            <div>
+              <h1>Bonjour, Dr Maréchal.</h1>
+              <div class="subtitle">Mardi 11 avril 2026 · 14:32 · 12 consultations prévues aujourd'hui</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Exporter la semaine</button>
+              <button class="btn primary">+ Nouvelle consultation</button>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="kpi-grid">
+              <div class="kpi">
+                <div class="label">Temps de rédaction économisé</div>
+                <div class="value mint">1 h 09<span class="u"> / jour</span></div>
+                <div class="trend up"><span class="arrow">↑</span> +14 % vs semaine dernière</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Consultations</div>
+                <div class="value">8<span class="u"> / 12</span></div>
+                <div class="trend">4 à venir · prochaine à 15:00</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Documents générés</div>
+                <div class="value">24</div>
+                <div class="trend up"><span class="arrow">●</span> Tous validés</div>
+              </div>
+              <div class="kpi">
+                <div class="label">À signer</div>
+                <div class="value orange">3</div>
+                <div class="trend down"><span class="arrow">!</span> 1 ordonnance urgente</div>
+              </div>
+            </div>
+
+            <div class="dash-grid">
+              <div class="card-block">
+                <div class="ch">
+                  <h3>Prochaines consultations</h3>
+                  <span class="link">Voir l'agenda complet →</span>
+                </div>
+                <div class="appointment-list">
+                  <div class="appointment">
+                    <div class="time">15:00</div>
+                    <div class="pavatar">LB</div>
+                    <div class="info">
+                      <div class="name">Lucas Bernard, 34 ans</div>
+                      <div class="motif">Renouvellement traitement asthme</div>
+                    </div>
+                    <span class="tag fol">SUIVI</span>
+                  </div>
+                  <div class="appointment">
+                    <div class="time">15:30</div>
+                    <div class="pavatar">SM</div>
+                    <div class="info">
+                      <div class="name">Sophie Martinez, 41 ans</div>
+                      <div class="motif">Première consultation · douleurs lombaires</div>
+                    </div>
+                    <span class="tag new">NOUVEAU</span>
+                  </div>
+                  <div class="appointment">
+                    <div class="time">16:00</div>
+                    <div class="pavatar">PG</div>
+                    <div class="info">
+                      <div class="name">Pierre Gauthier, 67 ans</div>
+                      <div class="motif">Suivi diabète type 2 · résultats HbA1c</div>
+                    </div>
+                    <span class="tag fol">SUIVI</span>
+                  </div>
+                  <div class="appointment">
+                    <div class="time">16:45</div>
+                    <div class="pavatar">EM</div>
+                    <div class="info">
+                      <div class="name">Émilie Moreau, 29 ans</div>
+                      <div class="motif">Téléconsultation · symptômes grippaux</div>
+                    </div>
+                    <span class="tag urg">URGENT</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-block">
+                <div class="ch">
+                  <h3>Activité récente</h3>
+                  <span class="meta">Aujourd'hui</span>
+                </div>
+                <div class="activity-list">
+                  <div class="act-item">
+                    <div class="dot"></div>
+                    <div>
+                      <div class="ctext">Compte-rendu signé pour <span class="who">Marie Dubois</span></div>
+                      <div class="ctime">il y a 2 min · 9 min 14 s économisées</div>
+                    </div>
+                  </div>
+                  <div class="act-item">
+                    <div class="dot blue"></div>
+                    <div>
+                      <div class="ctext">Lettre d'adressage envoyée à <span class="who">Dr Lévy, cardio</span></div>
+                      <div class="ctime">il y a 12 min · pour M. Dubois</div>
+                    </div>
+                  </div>
+                  <div class="act-item">
+                    <div class="dot orange"></div>
+                    <div>
+                      <div class="ctext">Anomalie détectée sur cotation <span class="who">CCAM · GLQP002</span></div>
+                      <div class="ctime">il y a 28 min · suggestion appliquée</div>
+                    </div>
+                  </div>
+                  <div class="act-item">
+                    <div class="dot"></div>
+                    <div>
+                      <div class="ctext">Ordonnance Ramipril pour <span class="who">Pierre Gauthier</span></div>
+                      <div class="ctime">il y a 1 h 04 · envoyée à la pharmacie</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /screen-dashboard -->
+
+        <!-- ============ AGENDA ============ -->
+        <div class="screen screen-agenda" data-screen="agenda">
+          <div class="screen-header">
+            <div>
+              <h1>Agenda</h1>
+              <div class="subtitle">Semaine du 6 au 12 avril 2026 · 47 RDV planifiés</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Synchroniser Doctolib</button>
+              <button class="btn primary">+ Bloc agenda</button>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="agenda">
+              <div class="agenda-toolbar">
+                <div class="nav">
+                  <button>‹</button>
+                  <span class="week">6 — 12 avril 2026</span>
+                  <button>›</button>
+                  <button style="margin-left:8px; width:auto; padding:0 14px;">Aujourd'hui</button>
+                </div>
+                <div class="view-toggle">
+                  <button>Jour</button>
+                  <button class="on">Semaine</button>
+                  <button>Mois</button>
+                </div>
+              </div>
+              <div class="agenda-grid" id="agendaGrid"></div>
+            </div>
+          </div>
+        </div><!-- /screen-agenda -->
+
+        <!-- ============ COMPTES-RENDUS ============ -->
+        <div class="screen screen-cr" data-screen="cr">
+          <div class="screen-header">
+            <div>
+              <h1>Comptes-rendus</h1>
+              <div class="subtitle">8 comptes-rendus cette semaine · 100 % générés par MedSyn'IA</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Filtrer</button>
+              <button class="btn primary">Exporter</button>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="list-card">
+              <div class="list-toolbar">
+                <div class="search">🔍 Rechercher un patient, un motif…</div>
+                <div class="filter-pill">Tous (8)</div>
+                <div class="filter-pill off">À signer (2)</div>
+                <div class="filter-pill off">Signés (6)</div>
+                <span class="count">Trié par date · décroissant</span>
+              </div>
+              <div class="list-table">
+                <div class="list-row cr head">
+                  <div>Patient</div>
+                  <div>Date</div>
+                  <div>Motif</div>
+                  <div>IA</div>
+                  <div>Statut</div>
+                  <div></div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">MD</div><div><div class="pname">Marie Dubois</div><div class="pmeta">58 ans · suivi HTA</div></div></div>
+                  <div class="date">11/04 14:32</div>
+                  <div>Suivi HTA — palpitations vespérales, dyspnée d'effort modérée</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 1,2 s</span></div>
+                  <div><span class="status signed">SIGNÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">PG</div><div><div class="pname">Pierre Gauthier</div><div class="pmeta">67 ans · diabète T2</div></div></div>
+                  <div class="date">11/04 11:15</div>
+                  <div>Bilan trimestriel — HbA1c 7,2 %, adaptation Metformine</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 1,4 s</span></div>
+                  <div><span class="status draft">À RELIRE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">LB</div><div><div class="pname">Lucas Bernard</div><div class="pmeta">34 ans · asthme</div></div></div>
+                  <div class="date">11/04 10:00</div>
+                  <div>Renouvellement Ventoline, contrôle peak flow</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 0,9 s</span></div>
+                  <div><span class="status signed">SIGNÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">SM</div><div><div class="pname">Sophie Martinez</div><div class="pmeta">41 ans · 1ère visite</div></div></div>
+                  <div class="date">10/04 16:30</div>
+                  <div>Lombalgies aiguës post-effort — examen neuro normal</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 1,6 s</span></div>
+                  <div><span class="status signed">SIGNÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">EM</div><div><div class="pname">Émilie Moreau</div><div class="pmeta">29 ans · grossesse 2T</div></div></div>
+                  <div class="date">10/04 14:00</div>
+                  <div>Suivi grossesse 26 SA — TA et glycémie OK, échographie programmée</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 1,1 s</span></div>
+                  <div><span class="status signed">SIGNÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">JR</div><div><div class="pname">Jean Rousseau</div><div class="pmeta">72 ans · BPCO</div></div></div>
+                  <div class="date">10/04 09:45</div>
+                  <div>Exacerbation BPCO — antibiothérapie 7 j, contrôle à 10 j</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 1,3 s</span></div>
+                  <div><span class="status draft">À RELIRE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">CL</div><div><div class="pname">Camille Leroy</div><div class="pmeta">22 ans</div></div></div>
+                  <div class="date">09/04 17:20</div>
+                  <div>Certificat médical sport — aptitude course pied à pied</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 0,7 s</span></div>
+                  <div><span class="status signed">SIGNÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row cr">
+                  <div class="patient"><div class="pavatar">AP</div><div><div class="pname">Antoine Petit</div><div class="pmeta">52 ans · cardio</div></div></div>
+                  <div class="date">09/04 15:00</div>
+                  <div>Bilan post-infarctus à 6 mois — réadaptation OK</div>
+                  <div><span class="ai-badge"><span class="g"></span> Auto · 1,8 s</span></div>
+                  <div><span class="status signed">SIGNÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /screen-cr -->
+
+        <!-- ============ ORDONNANCES ============ -->
+        <div class="screen screen-rx" data-screen="ord">
+          <div class="screen-header">
+            <div>
+              <h1>Ordonnances</h1>
+              <div class="subtitle">6 ordonnances cette semaine · suggestion IA acceptée à 94 %</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Modèles</button>
+              <button class="btn primary">+ Nouvelle ordonnance</button>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="list-card">
+              <div class="list-toolbar">
+                <div class="search">🔍 Rechercher un patient, une molécule…</div>
+                <div class="filter-pill">Toutes (6)</div>
+                <div class="filter-pill off">Renouvellements (3)</div>
+                <div class="filter-pill off">Nouvelles (3)</div>
+                <span class="count">7 j · 30 j · 90 j</span>
+              </div>
+              <div class="list-table">
+                <div class="list-row ord head">
+                  <div>Patient</div>
+                  <div>Date</div>
+                  <div>Prescriptions</div>
+                  <div>Durée</div>
+                  <div>Statut</div>
+                  <div></div>
+                </div>
+                <div class="list-row ord">
+                  <div class="patient"><div class="pavatar">MD</div><div><div class="pname">Marie Dubois</div><div class="pmeta">58 ans</div></div></div>
+                  <div class="date">11/04 14:32</div>
+                  <div>Ramipril 5 mg · Holter ECG 24 h</div>
+                  <div>3 mois</div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row ord">
+                  <div class="patient"><div class="pavatar">PG</div><div><div class="pname">Pierre Gauthier</div><div class="pmeta">67 ans</div></div></div>
+                  <div class="date">11/04 11:15</div>
+                  <div>Metformine 1000 mg × 2/j · Atorvastatine 20 mg</div>
+                  <div>3 mois</div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row ord">
+                  <div class="patient"><div class="pavatar">LB</div><div><div class="pname">Lucas Bernard</div><div class="pmeta">34 ans</div></div></div>
+                  <div class="date">11/04 10:00</div>
+                  <div>Ventoline 100 µg · Sérétide Diskus 250 µg</div>
+                  <div>6 mois</div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row ord">
+                  <div class="patient"><div class="pavatar">JR</div><div><div class="pname">Jean Rousseau</div><div class="pmeta">72 ans</div></div></div>
+                  <div class="date">10/04 09:45</div>
+                  <div>Amoxicilline 1 g × 2/j · Prednisolone 40 mg</div>
+                  <div>7 jours</div>
+                  <div><span class="status draft">À VALIDER</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row ord">
+                  <div class="patient"><div class="pavatar">SM</div><div><div class="pname">Sophie Martinez</div><div class="pmeta">41 ans</div></div></div>
+                  <div class="date">10/04 16:30</div>
+                  <div>Paracétamol 1 g · Tramadol 50 mg si besoin · Kiné × 10</div>
+                  <div>15 jours</div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row ord">
+                  <div class="patient"><div class="pavatar">EM</div><div><div class="pname">Émilie Moreau</div><div class="pmeta">29 ans</div></div></div>
+                  <div class="date">10/04 14:00</div>
+                  <div>Acide folique 0,4 mg · Échographie morphologique 22 SA</div>
+                  <div>jusqu'à 32 SA</div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /screen-rx -->
+
+        <!-- ============ LETTRES D'ADRESSAGE ============ -->
+        <div class="screen screen-lettres" data-screen="lettres">
+          <div class="screen-header">
+            <div>
+              <h1>Lettres d'adressage</h1>
+              <div class="subtitle">6 courriers cette semaine · adressés à 5 confrères différents</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Carnet de correspondants</button>
+              <button class="btn primary">+ Nouvelle lettre</button>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="list-card">
+              <div class="list-toolbar">
+                <div class="search">🔍 Rechercher un destinataire, un patient…</div>
+                <div class="filter-pill">Toutes (6)</div>
+                <div class="filter-pill off">Envoyées (5)</div>
+                <div class="filter-pill off">En attente (1)</div>
+                <span class="count">Envoi sécurisé MSSanté</span>
+              </div>
+              <div class="list-table">
+                <div class="list-row let head">
+                  <div>Patient</div>
+                  <div>Date</div>
+                  <div>Motif</div>
+                  <div>Destinataire</div>
+                  <div>Statut</div>
+                  <div></div>
+                </div>
+                <div class="list-row let">
+                  <div class="patient"><div class="pavatar">MD</div><div><div class="pname">Marie Dubois</div><div class="pmeta">58 ans</div></div></div>
+                  <div class="date">11/04 14:38</div>
+                  <div>Demande d'avis cardio · palpitations vespérales</div>
+                  <div><strong>Dr Lévy, Cardiologie</strong><br/><span class="pmeta">CH Pitié-Salpêtrière</span></div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row let">
+                  <div class="patient"><div class="pavatar">SM</div><div><div class="pname">Sophie Martinez</div><div class="pmeta">41 ans</div></div></div>
+                  <div class="date">10/04 16:42</div>
+                  <div>Adressage kiné · lombalgies aiguës post-effort</div>
+                  <div><strong>M. Faure, MK</strong><br/><span class="pmeta">Cabinet Voltaire 11ᵉ</span></div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row let">
+                  <div class="patient"><div class="pavatar">AP</div><div><div class="pname">Antoine Petit</div><div class="pmeta">52 ans</div></div></div>
+                  <div class="date">09/04 15:18</div>
+                  <div>Synthèse 6 mois post-infarctus pour cardiologue traitant</div>
+                  <div><strong>Dr Lévy, Cardiologie</strong><br/><span class="pmeta">CH Pitié-Salpêtrière</span></div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row let">
+                  <div class="patient"><div class="pavatar">EM</div><div><div class="pname">Émilie Moreau</div><div class="pmeta">29 ans</div></div></div>
+                  <div class="date">10/04 14:12</div>
+                  <div>Demande échographie morphologique 22 SA</div>
+                  <div><strong>Dr Nguyen, Radio</strong><br/><span class="pmeta">Centre Échographie Bastille</span></div>
+                  <div><span class="status pending">EN ATTENTE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row let">
+                  <div class="patient"><div class="pavatar">PG</div><div><div class="pname">Pierre Gauthier</div><div class="pmeta">67 ans</div></div></div>
+                  <div class="date">08/04 11:00</div>
+                  <div>Fond d'œil annuel chez patient diabétique type 2</div>
+                  <div><strong>Dr Rossi, Ophta</strong><br/><span class="pmeta">Clinique Vauban</span></div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row let">
+                  <div class="patient"><div class="pavatar">JR</div><div><div class="pname">Jean Rousseau</div><div class="pmeta">72 ans</div></div></div>
+                  <div class="date">07/04 16:30</div>
+                  <div>Bilan pneumo après exacerbation BPCO</div>
+                  <div><strong>Dr Klein, Pneumo</strong><br/><span class="pmeta">Hôpital Bichat</span></div>
+                  <div><span class="status sent">ENVOYÉE</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /screen-lettres -->
+
+        <!-- ============ FACTURATION ============ -->
+        <div class="screen screen-facturation" data-screen="facturation">
+          <div class="screen-header">
+            <div>
+              <h1>Facturation</h1>
+              <div class="subtitle">Avril 2026 · cotation CCAM assistée par l'IA · 1 anomalie à vérifier</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Export comptable</button>
+              <button class="btn primary">Télétransmission</button>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="bill-summary">
+              <div class="kpi">
+                <div class="label">CA du mois</div>
+                <div class="value">12 480 €</div>
+                <div class="trend up"><span class="arrow">↑</span> +6,8 % vs mars</div>
+              </div>
+              <div class="kpi">
+                <div class="label">CA récupéré (suggestions IA)</div>
+                <div class="value mint">847 €</div>
+                <div class="trend up">68 actes correctement cotés</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Actes télétransmis</div>
+                <div class="value">6<span class="u"> / 7</span></div>
+                <div class="trend">1 en attente de validation</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Anomalies détectées</div>
+                <div class="value orange">1</div>
+                <div class="trend down"><span class="arrow">!</span> Action requise</div>
+              </div>
+            </div>
+
+            <div class="anomaly-banner">
+              <div class="icon">!</div>
+              <div class="txt"><strong>1 cotation à vérifier</strong> — l'IA suggère <span class="ccam-code">GLQP002</span> au lieu de <span class="ccam-code">GLQP001</span> pour la consultation de M. Petit (différentiel +9,60 €). Validation requise avant télétransmission.</div>
+              <a class="link" href="#">Examiner →</a>
+            </div>
+
+            <div class="list-card">
+              <div class="list-toolbar">
+                <div class="search">🔍 Rechercher un acte, un patient, un code CCAM…</div>
+                <div class="filter-pill">Tous (7)</div>
+                <div class="filter-pill off">Télétransmis (6)</div>
+                <div class="filter-pill off">À vérifier (1)</div>
+                <span class="count">Période · 1 — 11 avril</span>
+              </div>
+              <div class="list-table">
+                <div class="list-row fac head">
+                  <div>Patient</div>
+                  <div>Date</div>
+                  <div>Code CCAM</div>
+                  <div>Acte</div>
+                  <div>Montant</div>
+                  <div>Statut</div>
+                  <div></div>
+                </div>
+                <div class="list-row fac">
+                  <div class="patient"><div class="pavatar">MD</div><div><div class="pname">Marie Dubois</div><div class="pmeta">58 ans</div></div></div>
+                  <div class="date">11/04 14:32</div>
+                  <div><span class="ccam-code">GS</span></div>
+                  <div>Consultation généraliste · suivi HTA</div>
+                  <div class="amount">26,50 €</div>
+                  <div><span class="status paid">PAYÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row fac">
+                  <div class="patient"><div class="pavatar">PG</div><div><div class="pname">Pierre Gauthier</div><div class="pmeta">67 ans</div></div></div>
+                  <div class="date">11/04 11:15</div>
+                  <div><span class="ccam-code">GS + MIC</span></div>
+                  <div>Consultation longue diabète T2 + ECG</div>
+                  <div class="amount">52,80 €</div>
+                  <div><span class="status sent">TRANSMIS</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row fac">
+                  <div class="patient"><div class="pavatar">AP</div><div><div class="pname">Antoine Petit</div><div class="pmeta">52 ans</div></div></div>
+                  <div class="date">09/04 15:00</div>
+                  <div><span class="ccam-code" style="background:#fff5ef;color:var(--orange);">GLQP002 ⚠</span></div>
+                  <div>Bilan post-infarctus à 6 mois · cotation à valider</div>
+                  <div class="amount" style="color:var(--orange);">55,00 €</div>
+                  <div><span class="status draft">À VÉRIFIER</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row fac">
+                  <div class="patient"><div class="pavatar">EM</div><div><div class="pname">Émilie Moreau</div><div class="pmeta">29 ans</div></div></div>
+                  <div class="date">10/04 14:00</div>
+                  <div><span class="ccam-code">SF</span></div>
+                  <div>Consultation suivi grossesse 26 SA</div>
+                  <div class="amount">37,00 €</div>
+                  <div><span class="status paid">PAYÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row fac">
+                  <div class="patient"><div class="pavatar">LB</div><div><div class="pname">Lucas Bernard</div><div class="pmeta">34 ans</div></div></div>
+                  <div class="date">11/04 10:00</div>
+                  <div><span class="ccam-code">G</span></div>
+                  <div>Renouvellement traitement asthme</div>
+                  <div class="amount">26,50 €</div>
+                  <div><span class="status paid">PAYÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row fac">
+                  <div class="patient"><div class="pavatar">SM</div><div><div class="pname">Sophie Martinez</div><div class="pmeta">41 ans</div></div></div>
+                  <div class="date">10/04 16:30</div>
+                  <div><span class="ccam-code">GS + KMP</span></div>
+                  <div>Première consultation + cotation MK associée</div>
+                  <div class="amount">46,00 €</div>
+                  <div><span class="status sent">TRANSMIS</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row fac">
+                  <div class="patient"><div class="pavatar">JR</div><div><div class="pname">Jean Rousseau</div><div class="pmeta">72 ans</div></div></div>
+                  <div class="date">10/04 09:45</div>
+                  <div><span class="ccam-code">VL</span></div>
+                  <div>Visite longue à domicile · exacerbation BPCO</div>
+                  <div class="amount">70,00 €</div>
+                  <div><span class="status paid">PAYÉ</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /screen-facturation -->
+
+        <!-- ============ PATIENTS ============ -->
+        <div class="screen screen-patients" data-screen="patients">
+          <div class="screen-header">
+            <div>
+              <h1>Patients</h1>
+              <div class="subtitle">8 patients récents · 1 nouveau cette semaine</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Importer</button>
+              <button class="btn primary">+ Nouveau patient</button>
+            </div>
+          </div>
+          <div class="screen-body">
+            <div class="list-card">
+              <div class="list-toolbar">
+                <div class="search">🔍 Rechercher par nom, n° de dossier, NIR…</div>
+                <div class="filter-pill">Tous (8)</div>
+                <div class="filter-pill off">ALD (3)</div>
+                <div class="filter-pill off">Suivi chronique (5)</div>
+                <span class="count">Trié par dernière visite</span>
+              </div>
+              <div class="list-table">
+                <div class="list-row pat head">
+                  <div>Patient</div>
+                  <div>Âge</div>
+                  <div>Dernière visite</div>
+                  <div>Suivis &amp; pathologies</div>
+                  <div>Prochaine</div>
+                  <div></div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">MD</div><div><div class="pname">Marie Dubois</div><div class="pmeta">N° 2024-0481 · ♀</div></div></div>
+                  <div>58 ans</div>
+                  <div class="date">11/04/2026</div>
+                  <div class="patient-tags"><span class="ptag chr">HTA</span><span class="ptag suivi">Suivi trimestriel</span></div>
+                  <div class="date">26/04/2026</div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">PG</div><div><div class="pname">Pierre Gauthier</div><div class="pmeta">N° 2018-1142 · ♂</div></div></div>
+                  <div>67 ans</div>
+                  <div class="date">11/04/2026</div>
+                  <div class="patient-tags"><span class="ptag chr">Diabète T2</span><span class="ptag chr">Dyslipidémie</span><span class="ptag suivi">ALD</span></div>
+                  <div class="date">11/07/2026</div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">LB</div><div><div class="pname">Lucas Bernard</div><div class="pmeta">N° 2022-0203 · ♂</div></div></div>
+                  <div>34 ans</div>
+                  <div class="date">11/04/2026</div>
+                  <div class="patient-tags"><span class="ptag chr">Asthme</span><span class="ptag suivi">Annuel</span></div>
+                  <div><span class="next-status plan"><span class="dot"></span>À planifier</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">SM</div><div><div class="pname">Sophie Martinez</div><div class="pmeta">N° 2026-0214 · ♀ · nouveau</div></div></div>
+                  <div>41 ans</div>
+                  <div class="date">10/04/2026</div>
+                  <div class="patient-tags"><span class="ptag">Lombalgies</span></div>
+                  <div class="date">24/04/2026</div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">EM</div><div><div class="pname">Émilie Moreau</div><div class="pmeta">N° 2021-0789 · ♀</div></div></div>
+                  <div>29 ans</div>
+                  <div class="date">10/04/2026</div>
+                  <div class="patient-tags"><span class="ptag suivi">Grossesse 26 SA</span><span class="ptag">Suivi mensuel</span></div>
+                  <div class="date">10/05/2026</div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">JR</div><div><div class="pname">Jean Rousseau</div><div class="pmeta">N° 2015-0093 · ♂</div></div></div>
+                  <div>72 ans</div>
+                  <div class="date">10/04/2026</div>
+                  <div class="patient-tags"><span class="ptag chr">BPCO</span><span class="ptag chr">HTA</span><span class="ptag suivi">ALD</span></div>
+                  <div class="date">20/04/2026</div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">AP</div><div><div class="pname">Antoine Petit</div><div class="pmeta">N° 2019-0567 · ♂</div></div></div>
+                  <div>52 ans</div>
+                  <div class="date">09/04/2026</div>
+                  <div class="patient-tags"><span class="ptag chr">Post-IDM</span><span class="ptag suivi">ALD</span></div>
+                  <div><span class="next-status handoff"><span class="dot"></span>Relais cardio</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+                <div class="list-row pat">
+                  <div class="patient"><div class="pavatar">CL</div><div><div class="pname">Camille Leroy</div><div class="pmeta">N° 2024-0612 · ♀</div></div></div>
+                  <div>22 ans</div>
+                  <div class="date">09/04/2026</div>
+                  <div class="patient-tags"><span class="ptag">Aucun suivi</span></div>
+                  <div><span class="next-status prn">Au besoin</span></div>
+                  <div class="row-actions">···</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /screen-patients -->
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Document preview modal -->
+<div class="doc-modal" id="docModal">
+  <div class="paper">
+    <div class="modal-head">
+      <div class="title" id="modalTitle">ORDONNANCE <span class="ai-pill">IA · validée par Dr Maréchal</span></div>
+      <div class="modal-actions">
+        <button>📄 PDF</button>
+        <button>🖨 Imprimer</button>
+        <button>✉ Envoyer</button>
+        <button class="close-btn" id="modalClose">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Floating controls removed -->
+
+<script>
+/* ===== Scaling: fit 1920x1080 into viewport ===== */
+function fitStage() {
+  const stage = document.getElementById('stage');
+  const wrap = document.getElementById('stageWrap');
+  // Fit entirely in the viewport (letterbox if aspect mismatch), then center.
+  const scale = Math.min(wrap.clientWidth / 1920, wrap.clientHeight / 1080);
+  const tx = (wrap.clientWidth - 1920 * scale) / 2;
+  const ty = (wrap.clientHeight - 1080 * scale) / 2;
+  stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  stage.style.left = '0';
+  stage.style.top = '0';
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+/* ===== Waveform bars ===== */
+const wf = document.getElementById('waveform');
+for (let i = 0; i < 18; i++) {
+  const bar = document.createElement('i');
+  bar.style.height = '8px';
+  wf.appendChild(bar);
+}
+function animateWaveform(active) {
+  const bars = wf.querySelectorAll('i');
+  bars.forEach((b, i) => {
+    if (!active) { b.style.height = '6px'; return; }
+    const h = 6 + Math.random() * 22;
+    b.style.height = h + 'px';
+  });
+}
+let waveTimer = null;
+
+/* ===== Timeline definition =====
+   Each event has a time (ms) and an action. */
+const transcript = [
+  { t: 1500,  who: "MÉDECIN", side: "doc", text: "Bonjour Madame Dubois, asseyez-vous. Comment ça va depuis la dernière fois ?" },
+  { t: 5500,  who: "PATIENTE", side: "pat", text: "Bonjour docteur. Ça va, la tension a l'air stable. Mais j'ai des palpitations le soir, surtout en m'allongeant." },
+  { t: 11000, who: "MÉDECIN", side: "doc", text: "D'accord. Des <span class='hl'>palpitations vespérales</span>. Depuis combien de temps ?" },
+  { t: 15500, who: "PATIENTE", side: "pat", text: "Trois semaines à peu près. Et j'ai aussi un essoufflement quand je monte les escaliers." },
+  { t: 20500, who: "MÉDECIN", side: "doc", text: "Très bien. <span class='hl'>Dyspnée d'effort modérée</span>. On va vérifier ça avec un Holter sur 24 heures, et on adapte le traitement." },
+  { t: 26500, who: "PATIENTE", side: "pat", text: "D'accord. Et pour mon Ramipril, je continue ?" },
+  { t: 29500, who: "MÉDECIN", side: "doc", text: "Oui, on continue. <span class='hl'>Ramipril 5 mg</span>, un comprimé par jour. On se revoit dans 15 jours." }
+];
+
+const timeline = [
+  { t: 0,     fn: () => { setDocTag('EN ATTENTE', ''); hide('sec-motif'); hide('sec-anam'); hide('sec-exam'); hide('sec-conclu'); hide('rx'); hide('actions'); document.getElementById('anam-text').textContent = ''; document.getElementById('complete').classList.remove('visible'); const rec=document.getElementById('recBadge'); if(rec) rec.style.display='flex'; } },
+  { t: 800,   fn: () => { waveTimer = setInterval(() => animateWaveform(true), 80); } },
+  { t: 14000, fn: () => { show('sec-motif'); setDocTag('TRAITEMENT EN COURS', 'processing'); } },
+  { t: 18000, fn: () => { typeInto('anam-text', "Patiente signale des <strong>palpitations vespérales</strong> depuis 3 semaines, en décubitus."); show('sec-anam'); } },
+  { t: 23500, fn: () => { appendTo('anam-text', " Associées à une <strong>dyspnée d'effort modérée</strong>."); } },
+  { t: 26000, fn: () => { show('sec-exam'); } },
+  { t: 31000, fn: () => { show('sec-conclu'); show('rx'); } },
+  { t: 32500, fn: () => { setDocTag('PRÊT À SIGNER', 'ready'); show('actions'); } },
+  { t: 33000, fn: () => { document.getElementById('btnSign').classList.add('pulse'); } },
+  { t: 37000, fn: () => { document.getElementById('btnSign').classList.remove('pulse'); document.getElementById('btnSign').click && document.getElementById('btnSign').focus(); } },
+  { t: 37500, fn: () => { clearInterval(waveTimer); animateWaveform(false); document.getElementById('tagLive').textContent = 'ENREGISTREMENT TERMINÉ'; document.getElementById('tagLive').style.background = '#e1f7f3'; document.getElementById('tagLive').style.color = '#006f60'; document.getElementById('complete').classList.add('visible'); const rec=document.getElementById('recBadge'); if(rec) rec.style.display='none'; } },
+];
+
+/* ===== Helpers ===== */
+function show(id) { document.getElementById(id)?.classList.add('visible'); }
+function hide(id) { document.getElementById(id)?.classList.remove('visible'); }
+function setDocTag(text, cls) {
+  const t = document.getElementById('tagDoc');
+  t.textContent = text;
+  t.className = 'tag' + (cls ? ' ' + cls : '');
+}
+function typeInto(id, html) {
+  const el = document.getElementById(id);
+  el.innerHTML = html;
+}
+function appendTo(id, html) {
+  const el = document.getElementById(id);
+  el.innerHTML = el.innerHTML + html;
+}
+
+function renderLine(item) {
+  const cont = document.getElementById('transcript');
+  const div = document.createElement('div');
+  div.className = `line ${item.side}`;
+  div.innerHTML = `<span class="who">${item.who}</span><span class="text">${item.text}</span>`;
+  cont.appendChild(div);
+  requestAnimationFrame(() => div.classList.add('visible'));
+  cont.scrollTop = cont.scrollHeight;
+}
+
+/* ===== Player ===== */
+let speed = 1;
+let startedAt = 0;
+let raf = null;
+let scheduledTimeouts = [];
+
+function clearAll() {
+  scheduledTimeouts.forEach(id => clearTimeout(id));
+  scheduledTimeouts = [];
+  document.getElementById('transcript').innerHTML = '';
+  cancelAnimationFrame(raf);
+  if (waveTimer) { clearInterval(waveTimer); waveTimer = null; }
+  document.getElementById('btnSign').classList.remove('pulse');
+  document.getElementById('tagLive').textContent = 'LIVE · IA en écoute';
+  document.getElementById('tagLive').style.background = '';
+  document.getElementById('tagLive').style.color = '';
+}
+
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000);
+  return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+}
+
+function tickTimer() {
+  const now = performance.now();
+  const elapsedReal = (now - startedAt) * speed;
+  // Map the demo's real ~37s onto a 9:14 consultation timer so the
+  // recording chrono matches the "9 min 14 s économisées" overlay.
+  const elapsedShown = Math.min(elapsedReal * 15, 9 * 60000 + 14000);
+  document.getElementById('timer').textContent = fmtTime(elapsedShown);
+  if (elapsedReal < 42000) raf = requestAnimationFrame(tickTimer);
+}
+
+function play() {
+  clearAll();
+  startedAt = performance.now();
+  // Schedule transcript lines
+  transcript.forEach(item => {
+    scheduledTimeouts.push(setTimeout(() => renderLine(item), item.t / speed));
+  });
+  // Schedule UI events
+  timeline.forEach(ev => {
+    scheduledTimeouts.push(setTimeout(ev.fn, ev.t / speed));
+  });
+  tickTimer();
+}
+
+/* ===== Screen switcher ===== */
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === id));
+  document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.toggle('active', n.dataset.screen === id));
+  const rec = document.getElementById('recBadge');
+  if (rec) rec.style.display = 'none'; // hide by default — only show during consultation demo
+  if (id === 'consultation') play();
+}
+document.querySelectorAll('.sidebar .nav-item').forEach(n => {
+  n.addEventListener('click', () => {
+    pauseTour();
+    const idx = TOUR.findIndex(t => t.screen === n.dataset.screen);
+    if (idx >= 0) { tourIdx = idx; updateTourUI(); }
+    switchScreen(n.dataset.screen);
+  });
+});
+
+/* ===== Guided tour ===== */
+// Each step has a screen + a duration in ms (real time, before speed multiplier).
+// Consultation duration matches the auto-playing demo (~42s).
+const TOUR = [
+  { screen: 'dashboard',    duration: 11000, label: "1. Tableau de bord" },
+  { screen: 'agenda',       duration:  9000, label: "2. Agenda de la semaine" },
+  { screen: 'consultation', duration: 44000, label: "3. Consultation en cours" },
+  { screen: 'cr',           duration: 10000, label: "4. Comptes-rendus" },
+  { screen: 'ord',          duration:  9000, label: "5. Ordonnances" },
+  { screen: 'lettres',      duration:  9000, label: "6. Lettres d'adressage" },
+  { screen: 'facturation',  duration: 13000, label: "7. Facturation · anomalies" },
+  { screen: 'patients',     duration:  9000, label: "8. File patients" },
+];
+
+let tourIdx = 0;
+let tourTimer = null;
+let tourRunning = false;
+
+function runStep() {
+  const step = TOUR[tourIdx];
+  switchScreen(step.screen);
+  updateTourUI();
+  if (!tourRunning) return;
+  clearTimeout(tourTimer);
+  tourTimer = setTimeout(() => {
+    tourIdx = (tourIdx + 1) % TOUR.length;
+    runStep();
+  }, step.duration / speed);
+}
+function startTour() {
+  tourRunning = true;
+  const a = document.getElementById('btnTour'); if (a) a.style.display = 'none';
+  const b = document.getElementById('btnPause'); if (b) b.style.display = '';
+  tourIdx = 0;
+  runStep();
+}
+function pauseTour() {
+  tourRunning = false;
+  clearTimeout(tourTimer); tourTimer = null;
+  const a = document.getElementById('btnTour'); if (a) { a.style.display = ''; a.textContent = '▶ Reprendre'; }
+  const b = document.getElementById('btnPause'); if (b) b.style.display = 'none';
+}
+function resumeTour() {
+  if (tourRunning) return;
+  tourRunning = true;
+  const a = document.getElementById('btnTour'); if (a) a.style.display = 'none';
+  const b = document.getElementById('btnPause'); if (b) b.style.display = '';
+  runStep();
+}
+function nextStep() {
+  pauseTour();
+  tourIdx = (tourIdx + 1) % TOUR.length;
+  switchScreen(TOUR[tourIdx].screen);
+  updateTourUI();
+}
+function prevStep() {
+  pauseTour();
+  tourIdx = (tourIdx - 1 + TOUR.length) % TOUR.length;
+  switchScreen(TOUR[tourIdx].screen);
+  updateTourUI();
+}
+function updateTourUI() {
+  const el = document.getElementById('tourStep');
+  if (el) el.textContent = `${tourIdx + 1} / ${TOUR.length}`;
+}
+updateTourUI();
+
+document.getElementById('btnTour')?.addEventListener('click', () => {
+  if (TOUR[tourIdx] && tourTimer === null && !tourRunning && tourIdx > 0) resumeTour();
+  else startTour();
+});
+document.getElementById('btnPause')?.addEventListener('click', pauseTour);
+document.getElementById('btnPrev')?.addEventListener('click', prevStep);
+document.getElementById('btnNext')?.addEventListener('click', nextStep);
+
+/* ===== Build agenda grid ===== */
+(function buildAgenda() {
+  const grid = document.getElementById('agendaGrid');
+  if (!grid) return;
+  const days = [
+    { d: "LUN", n: 6 },
+    { d: "MAR", n: 7 },
+    { d: "MER", n: 8 },
+    { d: "JEU", n: 9 },
+    { d: "VEN", n: 10, today: false },
+  ];
+  // header row
+  const corner = document.createElement('div');
+  corner.className = 'ag-col-head';
+  corner.style.background = '#fbfcfe';
+  grid.appendChild(corner);
+  days.forEach((d, i) => {
+    const h = document.createElement('div');
+    h.className = 'ag-col-head' + (i === 4 ? ' today' : '');
+    h.innerHTML = `<div class="day">${d.d}</div><div class="date">${d.n}</div>`;
+    grid.appendChild(h);
+  });
+  // hours 08 → 19
+  const hours = [];
+  for (let h = 8; h <= 19; h++) hours.push(h);
+  hours.forEach(h => {
+    const label = document.createElement('div');
+    label.className = 'ag-hour-label';
+    label.textContent = String(h).padStart(2, '0') + ':00';
+    grid.appendChild(label);
+    days.forEach(() => {
+      const cell = document.createElement('div');
+      cell.className = 'ag-cell';
+      grid.appendChild(cell);
+    });
+  });
+
+  // Add some events spread across the week
+  // Positioned absolutely inside the ag-cell at the right hour/day
+  const events = [
+    { day: 0, h: 9,    dur: 30, name: "M. Dupont", motif: "Renouvellement", time: "09:00", color: '' },
+    { day: 0, h: 9.5,  dur: 30, name: "Mme Aubry", motif: "Cs HTA", time: "09:30", color: 'mint' },
+    { day: 0, h: 10.5, dur: 60, name: "M. Garnier", motif: "Bilan diabète", time: "10:30", color: '' },
+    { day: 0, h: 14,   dur: 30, name: "Mme Bonnet", motif: "Vaccin", time: "14:00", color: 'mint' },
+    { day: 0, h: 16,   dur: 30, name: "M. Robert", motif: "Cs", time: "16:00", color: '' },
+    { day: 1, h: 9,    dur: 30, name: "Mme Faure", motif: "Cs", time: "09:00", color: 'mint' },
+    { day: 1, h: 10,   dur: 60, name: "M. Lambert", motif: "1ère visite", time: "10:00", color: 'orange' },
+    { day: 1, h: 14.5, dur: 30, name: "Mme Olivier", motif: "Suivi grossesse", time: "14:30", color: '' },
+    { day: 1, h: 16,   dur: 30, name: "M. Henry", motif: "Cs", time: "16:00", color: 'mint' },
+    { day: 2, h: 8.5,  dur: 30, name: "Mme Roux", motif: "Cs", time: "08:30", color: '' },
+    { day: 2, h: 10,   dur: 30, name: "M. Vidal", motif: "Renouvellement", time: "10:00", color: 'mint' },
+    { day: 2, h: 11,   dur: 30, name: "Mme Blanc", motif: "Cs ALD", time: "11:00", color: '' },
+    { day: 2, h: 15,   dur: 60, name: "M. Mercier", motif: "Bilan annuel", time: "15:00", color: '' },
+    { day: 2, h: 17,   dur: 30, name: "Mme Riviere", motif: "Cs", time: "17:00", color: 'mint' },
+    { day: 3, h: 9,    dur: 30, name: "M. Perrin", motif: "Cs", time: "09:00", color: '' },
+    { day: 3, h: 10,   dur: 30, name: "Mme Morin", motif: "Suivi", time: "10:00", color: 'mint' },
+    { day: 3, h: 14,   dur: 60, name: "M. Rousseau", motif: "Visite BPCO", time: "14:00", color: 'orange' },
+    { day: 3, h: 16,   dur: 30, name: "Mme Picard", motif: "Cs", time: "16:00", color: '' },
+    { day: 4, h: 9,    dur: 30, name: "M. Bernard", motif: "Asthme", time: "09:00", color: 'mint' },
+    { day: 4, h: 9.5,  dur: 30, name: "Mme Moreau", motif: "Grossesse 26 SA", time: "09:30", color: '' },
+    { day: 4, h: 11,   dur: 15, name: "M. Gauthier", motif: "Diabète T2", time: "11:15", color: '' },
+    { day: 4, h: 14.5, dur: 30, name: "Mme Dubois", motif: "Suivi HTA", time: "14:32", color: '' },
+    { day: 4, h: 15,   dur: 30, name: "M. Bernard", motif: "Asthme", time: "15:00", color: 'mint' },
+    { day: 4, h: 15.5, dur: 30, name: "Mme Martinez", motif: "1ère visite", time: "15:30", color: 'orange' },
+    { day: 4, h: 16,   dur: 45, name: "M. Gauthier", motif: "HbA1c", time: "16:00", color: '' },
+    { day: 4, h: 16.75,dur: 30, name: "Mme Moreau", motif: "Téléconsult.", time: "16:45", color: 'orange' },
+  ];
+
+  // Place events: find the right ag-cell at row hour, col day, then add absolutely-positioned ag-event.
+  // Grid is laid out as: row 0 = headers (6 cells), then for each hour: 1 label + 5 day cells.
+  events.forEach(ev => {
+    const hourRowIdx = Math.floor(ev.h) - 8; // 0 for 08:00
+    const minOffset = (ev.h - Math.floor(ev.h)) * 60; // minutes into the hour
+    const cellIdxInRow = ev.day + 1; // +1 because hour label is first
+    // overall grid child index: headers (6) + hourRowIdx * 6 + cellIdxInRow
+    const targetIdx = 6 + hourRowIdx * 6 + cellIdxInRow;
+    const cell = grid.children[targetIdx];
+    if (!cell) return;
+    const event = document.createElement('div');
+    event.className = 'ag-event' + (ev.color ? ' ' + ev.color : '');
+    event.style.top = `${(minOffset / 60) * 80}px`;
+    event.style.height = `${(ev.dur / 60) * 80 - 4}px`;
+    event.innerHTML = `<div class="etime">${ev.time}</div><div class="ename">${ev.name}</div><div class="emotif">${ev.motif}</div>`;
+    cell.appendChild(event);
+  });
+
+  // Now line at 14:32 on Friday (today, day index 4)
+  const targetIdx = 6 + (14 - 8) * 6 + (4 + 1);
+  const cell = grid.children[targetIdx];
+  if (cell) {
+    const line = document.createElement('div');
+    line.className = 'now-line';
+    line.style.top = `${(32 / 60) * 80}px`;
+    cell.appendChild(line);
+  }
+})();
+
+/* ===== Document preview modal ===== */
+const DOCTOR_HEAD = `
+  <div class="rx-letterhead">
+    <div class="doctor">
+      <div class="dname">Dr Jean Maréchal</div>
+      <div class="dspec">Médecin généraliste · Conventionné secteur 1</div>
+      <div class="dline">12 rue Voltaire, 75011 Paris<br/>Tél. 01 43 57 22 18 · jean.marechal@medsyn-ia.fr</div>
+    </div>
+    <div class="rpps">
+      <strong>RPPS</strong> 10100482719<br/>
+      <strong>ADELI</strong> 751024873<br/>
+      <strong>FINESS</strong> 75 00 23 481
+    </div>
+  </div>
+`;
+function patientBlock(p) {
+  return `
+    <div class="patient-info">
+      <div class="pname-doc">${p.name}</div>
+      <div class="pinfo">Né(e) le ${p.dob} · ${p.age} ans${p.weight ? ' · ' + p.weight : ''}<br/>${p.addr || ''}</div>
+    </div>`;
+}
+function dateBlock(d) {
+  return `<div class="rx-date"><span class="place">Paris,</span><br/>le ${d}</div>`;
+}
+function signatureBlock() {
+  return `
+    <div class="rx-signature">
+      <div class="sig-label">Signature</div>
+      <div class="sig-svg">Dr J. Maréchal</div>
+      <div class="sig-stamp">SIGNÉ ÉLECTRONIQUEMENT · CPS</div>
+    </div>`;
+}
+const RX_DATA = {
+  MD: {
+    title: 'ORDONNANCE',
+    patient: { name: 'Marie DUBOIS', dob: '14/03/1968', age: 58, weight: '68 kg', addr: '24 rue Saint-Maur, 75011 Paris' },
+    date: '11 avril 2026',
+    items: [
+      { mol: 'RAMIPRIL 5 mg, comprimé sécable',  pos: '1 comprimé le matin, à jeun.<br/>Renouvellement pour <strong>3 mois</strong> (90 cp).<br/>Contrôle TA à 4 semaines.' },
+      { mol: 'HOLTER ECG ambulatoire 24 h',       pos: 'Examen à réaliser dans les <strong>15 jours</strong>.<br/>Indication : palpitations vespérales en décubitus.<br/>CCAM : DEQP003.' },
+    ],
+    mention: 'NS — Non substituable mention non requise. À ne pas dépasser. En cas d\'effet indésirable, contacter le prescripteur.'
+  },
+  PG: {
+    title: 'ORDONNANCE',
+    patient: { name: 'Pierre GAUTHIER', dob: '02/09/1958', age: 67, weight: '84 kg', addr: '8 bd Richard-Lenoir, 75011 Paris' },
+    date: '11 avril 2026',
+    items: [
+      { mol: 'METFORMINE 1000 mg, comprimé',          pos: '1 comprimé matin et soir, au milieu des repas.<br/><strong>3 mois</strong> · 180 cp.' },
+      { mol: 'ATORVASTATINE 20 mg, comprimé pelliculé', pos: '1 comprimé le soir au coucher.<br/><strong>3 mois</strong> · 90 cp.' },
+      { mol: 'Bandelettes glycémie capillaire',          pos: '1 boîte de 50, à renouveler 3 fois.<br/>Auto-surveillance matin à jeun.' },
+      { mol: 'Bilan biologique',                        pos: 'HbA1c · bilan lipidique · créatininémie + DFG · iono.<br/>À réaliser à 3 mois.' },
+    ],
+    mention: 'ALD n° 8 — Diabète de type 2. Prise en charge à 100 %.'
+  },
+  LB: {
+    title: 'ORDONNANCE',
+    patient: { name: 'Lucas BERNARD', dob: '21/06/1991', age: 34, addr: '102 rue Oberkampf, 75011 Paris' },
+    date: '11 avril 2026',
+    items: [
+      { mol: 'VENTOLINE 100 µg/dose, suspension pour inhalation', pos: '2 bouffées en cas de gêne respiratoire.<br/>Max 8 bouffées / 24 h.<br/><strong>6 mois</strong>.' },
+      { mol: 'SÉRÉTIDE Diskus 250/50 µg',                          pos: '1 inhalation matin et soir.<br/>Rincer la bouche après usage.<br/><strong>6 mois</strong>.' },
+      { mol: 'Mesure du peak-flow',                                 pos: '1 fois par semaine, le matin avant prise.<br/>Reporter sur le carnet de suivi.' },
+    ],
+    mention: 'Patient asthmatique. Plan d\'action remis. Revoir dans 6 mois ou plus tôt si exacerbation.'
+  },
+  JR: {
+    title: 'ORDONNANCE',
+    patient: { name: 'Jean ROUSSEAU', dob: '17/11/1953', age: 72, weight: '76 kg', addr: '5 rue de la Roquette, 75011 Paris' },
+    date: '10 avril 2026',
+    items: [
+      { mol: 'AMOXICILLINE 1 g, comprimé dispersible', pos: '1 comprimé matin et soir, pendant les repas.<br/>Durée : <strong>7 jours</strong>.' },
+      { mol: 'PREDNISOLONE 20 mg, comprimé',            pos: '2 comprimés en 1 prise le matin.<br/>Durée : <strong>5 jours</strong>, puis arrêt sans décroissance.' },
+      { mol: 'Kinésithérapie respiratoire',              pos: 'Drainage bronchique, 10 séances.<br/>Sur prescription · au cabinet ou à domicile.' },
+    ],
+    mention: 'Exacerbation BPCO. Revoir à J10. Contrôle clinique et auscultation. ALD n° 14 — Insuffisance respiratoire chronique.'
+  },
+  SM: {
+    title: 'ORDONNANCE',
+    patient: { name: 'Sophie MARTINEZ', dob: '05/12/1984', age: 41, addr: '47 rue de Charonne, 75011 Paris' },
+    date: '10 avril 2026',
+    items: [
+      { mol: 'PARACÉTAMOL 1 g, comprimé',  pos: '1 comprimé toutes les 6 heures si douleur.<br/>Max 4 par jour.<br/><strong>15 jours</strong>.' },
+      { mol: 'TRAMADOL 50 mg, gélule',      pos: '1 gélule en cas de douleur résistante au paracétamol.<br/>Max 4 / 24 h. <strong>7 jours</strong>.' },
+      { mol: 'Kinésithérapie',              pos: '10 séances de rééducation lombaire.<br/>Indication : lombalgies aiguës post-effort.' },
+      { mol: 'Arrêt de travail',            pos: '5 jours, du 10/04 au 14/04/2026.' },
+    ],
+    mention: 'Si persistance > 6 semaines : IRM lombaire et avis rhumatologique.'
+  },
+  EM: {
+    title: 'ORDONNANCE',
+    patient: { name: 'Émilie MOREAU', dob: '08/02/1997', age: 29, addr: '15 rue Sedaine, 75011 Paris' },
+    date: '10 avril 2026',
+    items: [
+      { mol: 'ACIDE FOLIQUE 0,4 mg, comprimé', pos: '1 comprimé par jour, au cours du repas.<br/>Jusqu\'à 32 SA.' },
+      { mol: 'Échographie morphologique',       pos: 'À réaliser entre 22 et 24 SA.<br/>Cabinet de radiologie agréé.' },
+      { mol: 'Bilan biologique du 6ᵉ mois',     pos: 'NFS · ferritinémie · sérologies (toxo, rubéole).<br/>Glycémie à jeun + test O\'Sullivan.' },
+    ],
+    mention: 'Grossesse 26 SA. Prochaine consultation : 10 mai 2026. Suivi mensuel.'
+  }
+};
+
+const RX_HEAD_HTML = DOCTOR_HEAD;
+
+function buildPrescription(key) {
+  const rx = RX_DATA[key];
+  if (!rx) return '<p style="color:var(--ink-60);">Document non disponible.</p>';
+  return `
+    <div class="rx-doc">
+      ${RX_HEAD_HTML}
+      <div class="rx-meta">
+        ${patientBlock(rx.patient)}
+        ${dateBlock(rx.date)}
+      </div>
+      <div class="rx-title">— ${rx.title} —</div>
+      <div class="rx-list">
+        ${rx.items.map((it, i) => `
+          <div class="rx-item">
+            <div class="rx-num">${i + 1}.</div>
+            <div class="rx-body">
+              <div class="rx-mol">${it.mol}</div>
+              <div class="rx-posol">${it.pos}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="rx-footer">
+        <div class="rx-mention">${rx.mention || ''}</div>
+        ${signatureBlock()}
+      </div>
+    </div>
+  `;
+}
+
+// Compte-rendu data — keyed by patient initials
+const CR_DATA = {
+  MD: {
+    title: 'Compte-rendu de consultation',
+    patient: { name: 'Marie DUBOIS', dob: '14/03/1968', age: 58 },
+    date: '11 avril 2026 · 14:32',
+    motif: 'Suivi HTA — contrôle à 3 mois',
+    sections: [
+      { h: 'Anamnèse', html: '<p>Patiente connue pour HTA équilibrée sous Ramipril 5 mg depuis 14 mois. Signale depuis 3 semaines des <strong>palpitations vespérales</strong> survenant en décubitus, associées à une <strong>dyspnée d\'effort modérée</strong> (NYHA II) à la montée d\'escaliers. Pas de douleur thoracique, pas de syncope. Sommeil conservé.</p>' },
+      { h: 'Examen clinique', html: '<ul><li>TA = 138/82 mmHg (bras droit, en position assise)</li><li>FC = 78 bpm, régulier</li><li>Auscultation cardio-pulmonaire RAS, pas de souffle, pas de râle</li><li>Pouls périphériques perçus et symétriques</li><li>Pas d\'OMI</li></ul>' },
+      { h: 'Conclusion', html: '<p>HTA équilibrée sous traitement actuel. Symptomatologie de palpitations vespérales à explorer en première intention par Holter ECG.</p>' },
+      { h: 'Conduite à tenir', html: '<ul><li>Poursuite du Ramipril 5 mg / jour pour 3 mois</li><li>Holter ECG ambulatoire 24 h dans les 15 jours</li><li>Adressage cardiologique pour avis spécialisé (Dr Lévy, Pitié-Salpêtrière)</li><li>Réévaluation à 15 jours avec résultats du Holter</li></ul>' }
+    ]
+  },
+  PG: {
+    title: 'Compte-rendu de consultation',
+    patient: { name: 'Pierre GAUTHIER', dob: '02/09/1958', age: 67 },
+    date: '11 avril 2026 · 11:15',
+    motif: 'Bilan trimestriel diabète type 2',
+    sections: [
+      { h: 'Anamnèse', html: '<p>Suivi diabète type 2 sous Metformine 1000 mg × 2 / j. Patient observant. Pas d\'hypoglycémie. Glycémies capillaires entre 1,10 et 1,45 g/L.</p>' },
+      { h: 'Examen clinique', html: '<ul><li>Poids 84 kg (stable) · IMC 27,8</li><li>TA 132/78 mmHg</li><li>Pieds : pas de lésion, monofilament conservé</li></ul>' },
+      { h: 'Résultats biologiques', html: '<ul><li>HbA1c = <strong>7,2 %</strong> (cible &lt; 7 %)</li><li>LDL 1,12 g/L · HDL 0,42 g/L</li><li>DFG 78 mL/min, créatininémie 102 µmol/L</li></ul>' },
+      { h: 'Conduite à tenir', html: '<ul><li>Poursuite Metformine, ajout Atorvastatine 20 mg / soir</li><li>Fond d\'œil annuel chez Dr Rossi (programmé)</li><li>Contrôle HbA1c dans 3 mois</li></ul>' }
+    ]
+  },
+  LB: {
+    title: 'Compte-rendu de consultation',
+    patient: { name: 'Lucas BERNARD', dob: '21/06/1991', age: 34 },
+    date: '11 avril 2026 · 10:00',
+    motif: 'Renouvellement traitement asthme',
+    sections: [
+      { h: 'Anamnèse', html: '<p>Asthme connu depuis l\'enfance, bien contrôlé. 1 exacerbation modérée dans l\'année (pollens, mars 2026). Pas de réveil nocturne.</p>' },
+      { h: 'Examen clinique', html: '<ul><li>Peak-flow = 540 L/min (théorique 580)</li><li>Auscultation pulmonaire : RAS, MV symétrique</li><li>Pas de sibilance</li></ul>' },
+      { h: 'Conduite à tenir', html: '<ul><li>Renouvellement Ventoline + Sérétide pour 6 mois</li><li>Plan d\'action écrit remis</li><li>Revoir dans 6 mois ou plus tôt si exacerbation</li></ul>' }
+    ]
+  },
+  SM: {
+    title: 'Compte-rendu de première consultation',
+    patient: { name: 'Sophie MARTINEZ', dob: '05/12/1984', age: 41 },
+    date: '10 avril 2026 · 16:30',
+    motif: 'Lombalgies aiguës post-effort',
+    sections: [
+      { h: 'Anamnèse', html: '<p>Lombalgie aiguë survenue il y a 48 h après port de charges (déménagement). Douleur barre lombaire, sans irradiation. EVA 6/10. Pas de syndrome de la queue de cheval. Pas d\'antécédent.</p>' },
+      { h: 'Examen clinique', html: '<ul><li>Contracture paravertébrale lombaire bilatérale</li><li>Lasègue négatif bilatéral</li><li>Examen neurologique des membres inférieurs normal</li><li>Pas de signe de gravité (drapeaux rouges absents)</li></ul>' },
+      { h: 'Conduite à tenir', html: '<ul><li>Antalgiques niveau 1 et 2 (cf ordonnance)</li><li>Kinésithérapie × 10 séances</li><li>Arrêt de travail 5 jours</li><li>Revoir à J15. Si persistance &gt; 6 semaines : IRM lombaire.</li></ul>' }
+    ]
+  },
+  EM: {
+    title: 'Compte-rendu de suivi de grossesse',
+    patient: { name: 'Émilie MOREAU', dob: '08/02/1997', age: 29 },
+    date: '10 avril 2026 · 14:00',
+    motif: 'Suivi grossesse 26 SA',
+    sections: [
+      { h: 'Anamnèse', html: '<p>Grossesse spontanée, simple. G2P1. Bonne tolérance. Mouvements actifs ressentis. Pas de saignement, pas de contraction.</p>' },
+      { h: 'Examen clinique', html: '<ul><li>Poids 64 kg (+ 7 kg depuis le début)</li><li>TA 118/72 mmHg</li><li>HU = 24 cm, BdC perçus à 142 bpm</li><li>BU : pas de sucre, pas d\'albumine</li></ul>' },
+      { h: 'Conduite à tenir', html: '<ul><li>Échographie morphologique programmée à 22-24 SA chez Dr Nguyen</li><li>Bilan du 6ᵉ mois (cf ordonnance)</li><li>Acide folique poursuivi jusqu\'à 32 SA</li><li>Prochain RDV : 10 mai 2026</li></ul>' }
+    ]
+  },
+  JR: {
+    title: 'Compte-rendu de visite à domicile',
+    patient: { name: 'Jean ROUSSEAU', dob: '17/11/1953', age: 72 },
+    date: '10 avril 2026 · 09:45',
+    motif: 'Exacerbation BPCO',
+    sections: [
+      { h: 'Anamnèse', html: '<p>BPCO stade III connue (ex-fumeur 40 PA, sevré en 2019). Aggravation de la dyspnée depuis 4 jours, expectorations purulentes verdâtres, fébricule 38,2°C.</p>' },
+      { h: 'Examen clinique', html: '<ul><li>SpO₂ 92 % en air ambiant</li><li>FR 22 / min, tirage modéré</li><li>Auscultation : ronchi bilatéraux, sibilances expiratoires</li><li>T° 38,1°C</li></ul>' },
+      { h: 'Conduite à tenir', html: '<ul><li>Antibiothérapie : Amoxicilline 1 g × 2 / j pour 7 jours</li><li>Corticothérapie courte : Prednisolone 40 mg / 5 j</li><li>Kinésithérapie respiratoire, 10 séances</li><li>Contrôle clinique à J10</li></ul>' }
+    ]
+  },
+  CL: {
+    title: 'Certificat médical de non contre-indication',
+    patient: { name: 'Camille LEROY', dob: '14/07/2003', age: 22 },
+    date: '09 avril 2026 · 17:20',
+    motif: 'Certificat sport — course à pied',
+    sections: [
+      { h: 'Examen clinique', html: '<ul><li>Auscultation cardio-pulmonaire RAS</li><li>TA 116/70 mmHg · FC 64 bpm</li><li>Pas d\'antécédent personnel ou familial notable</li></ul>' },
+      { h: 'Conclusion', html: '<p>Je soussigné, Dr Jean Maréchal, certifie avoir examiné Mlle Camille Leroy ce jour et n\'avoir constaté aucune contre-indication à la pratique de la course à pied en compétition.</p>' }
+    ]
+  },
+  AP: {
+    title: 'Compte-rendu de bilan post-infarctus',
+    patient: { name: 'Antoine PETIT', dob: '23/04/1973', age: 52 },
+    date: '09 avril 2026 · 15:00',
+    motif: 'Bilan à 6 mois post-IDM',
+    sections: [
+      { h: 'Anamnèse', html: '<p>IDM antérieur en octobre 2025, stenté (IVA proximale). Réadaptation cardiaque effectuée. Pas de douleur, pas de dyspnée, pas de palpitation. Activité physique reprise.</p>' },
+      { h: 'Examen clinique', html: '<ul><li>TA 124/76 mmHg, FC 62 bpm sous bêta-bloquant</li><li>Auscultation : bruits du cœur réguliers, pas de souffle</li><li>Pas d\'OMI</li></ul>' },
+      { h: 'Conduite à tenir', html: '<ul><li>Poursuite du traitement (bithérapie antiagrégante jusqu\'à 12 mois, statine, IEC, bêta-bloquant)</li><li>Synthèse pour Dr Lévy, cardiologue traitant</li><li>Revoir dans 3 mois</li></ul>' }
+    ]
+  }
+};
+
+function buildCompteRendu(key) {
+  const cr = CR_DATA[key];
+  if (!cr) return '<p style="color:var(--ink-60);">Document non disponible.</p>';
+  return `
+    <div class="rx-doc cr-doc">
+      ${RX_HEAD_HTML}
+      <div class="rx-meta">
+        ${patientBlock(cr.patient)}
+        ${dateBlock(cr.date)}
+      </div>
+      <div class="rx-title">— ${cr.title} —</div>
+      <div class="cr-section">
+        <h4>Motif de consultation</h4>
+        <p>${cr.motif}</p>
+      </div>
+      ${cr.sections.map(s => `<div class="cr-section"><h4>${s.h}</h4>${s.html}</div>`).join('')}
+      <div class="rx-footer">
+        <div class="rx-mention">Document généré par MedSyn'IA · validé et signé par le praticien.</div>
+        ${signatureBlock()}
+      </div>
+    </div>
+  `;
+}
+
+const LET_DATA = {
+  'MD-Lévy': {
+    title: 'Lettre d\'adressage',
+    patient: { name: 'Marie DUBOIS', dob: '14/03/1968', age: 58 },
+    date: '11 avril 2026',
+    recipient: { name: 'Dr Antoine LÉVY', spec: 'Cardiologue', addr: 'CH Pitié-Salpêtrière, Service de cardiologie<br/>47-83 bd de l\'Hôpital, 75013 Paris' },
+    motif: 'Demande d\'avis spécialisé · palpitations vespérales chez patiente HTA',
+    body: `
+      <p>Cher confrère,</p>
+      <p>Je me permets de t'adresser Madame Marie Dubois, <strong>58 ans</strong>, suivie au cabinet pour une <strong>HTA traitée par Ramipril 5 mg/j</strong> depuis 14 mois, équilibrée (TA 138/82 ce jour).</p>
+      <p>Elle signale depuis 3 semaines des <strong>palpitations vespérales en décubitus</strong>, associées à une <strong>dyspnée d\'effort modérée</strong> (NYHA II). L\'examen clinique est sans particularité, l\'auscultation cardio-pulmonaire normale, pas d\'OMI.</p>
+      <p>J\'ai prescrit un <strong>Holter ECG ambulatoire de 24 heures</strong> à réaliser dans les 15 jours. Je sollicite ton avis pour interprétation des résultats et conduite à tenir.</p>
+      <p>Je reste à ta disposition pour toute information complémentaire et te remercie par avance.</p>
+      <p>Bien confraternellement,</p>
+    `
+  },
+  'SM-Faure': {
+    title: 'Prescription kinésithérapie',
+    patient: { name: 'Sophie MARTINEZ', dob: '05/12/1984', age: 41 },
+    date: '10 avril 2026',
+    recipient: { name: 'M. Pierre FAURE', spec: 'Masseur-kinésithérapeute', addr: 'Cabinet Voltaire<br/>112 av. Parmentier, 75011 Paris' },
+    motif: 'Adressage · rééducation lombaire',
+    body: `
+      <p>Cher confrère,</p>
+      <p>Je t\'adresse Madame Sophie Martinez, <strong>41 ans</strong>, pour <strong>rééducation lombaire</strong> dans le cadre de lombalgies aiguës post-effort apparues il y a 48 heures (port de charges).</p>
+      <p>Examen neurologique des membres inférieurs strictement normal. Lasègue négatif bilatéral. Pas de drapeau rouge. EVA initiale 6/10.</p>
+      <p><strong>Prescription : 10 séances</strong> de rééducation rachidienne, étirements et renforcement musculaire des spinaux. Reprise progressive de l\'activité.</p>
+      <p>Merci par avance pour ta prise en charge.</p>
+    `
+  },
+  'AP-Lévy': {
+    title: 'Synthèse 6 mois post-IDM',
+    patient: { name: 'Antoine PETIT', dob: '23/04/1973', age: 52 },
+    date: '09 avril 2026',
+    recipient: { name: 'Dr Antoine LÉVY', spec: 'Cardiologue', addr: 'CH Pitié-Salpêtrière, Service de cardiologie<br/>47-83 bd de l\'Hôpital, 75013 Paris' },
+    motif: 'Synthèse à 6 mois · IDM antérieur stenté octobre 2025',
+    body: `
+      <p>Cher confrère,</p>
+      <p>Pour faire suite à ton suivi de Monsieur Antoine Petit, je te transmets la synthèse de la consultation du 09/04/2026, à <strong>6 mois</strong> de son IDM antérieur stenté (IVA proximale).</p>
+      <p>Le patient est <strong>asymptomatique</strong> : pas de douleur thoracique, pas de dyspnée, pas de palpitation. Réadaptation cardiaque achevée, activité physique reprise.</p>
+      <p>Examen : TA 124/76 mmHg, FC 62 bpm sous bêta-bloquant. Auscultation normale.</p>
+      <p>Traitement actuel : bithérapie antiagrégante (jusqu\'à 12 mois), statine, IEC, bêta-bloquant — bonne tolérance, observance excellente.</p>
+      <p>Prochain rendez-vous en cabinet dans 3 mois. Je reste à ta disposition.</p>
+    `
+  },
+  'EM-Nguyen': {
+    title: 'Demande d\'examen échographique',
+    patient: { name: 'Émilie MOREAU', dob: '08/02/1997', age: 29 },
+    date: '10 avril 2026',
+    recipient: { name: 'Dr Lan NGUYEN', spec: 'Radiologue', addr: 'Centre Échographie Bastille<br/>8 rue de la Roquette, 75011 Paris' },
+    motif: 'Échographie morphologique 22 SA',
+    body: `
+      <p>Chère consœur,</p>
+      <p>Je te prie de bien vouloir réaliser une <strong>échographie morphologique du 2ᵉ trimestre</strong> chez Madame Émilie Moreau, <strong>29 ans</strong>, G2P1, à <strong>22-24 SA</strong>.</p>
+      <p>Grossesse spontanée, simple. Pas d\'antécédent obstétrical notable. Biométries et échographie du 1er trimestre normales.</p>
+      <p>Merci pour ta prise en charge et ton compte-rendu détaillé.</p>
+    `
+  },
+  'PG-Rossi': {
+    title: 'Demande de fond d\'œil',
+    patient: { name: 'Pierre GAUTHIER', dob: '02/09/1958', age: 67 },
+    date: '08 avril 2026',
+    recipient: { name: 'Dr Elena ROSSI', spec: 'Ophtalmologiste', addr: 'Clinique Vauban<br/>2 av. de Saint-Mandé, 75012 Paris' },
+    motif: 'Fond d\'œil annuel · patient diabétique type 2',
+    body: `
+      <p>Chère consœur,</p>
+      <p>Je t\'adresse Monsieur Pierre Gauthier, <strong>67 ans</strong>, suivi pour <strong>diabète de type 2</strong> sous Metformine. Dernière HbA1c à 7,2 %. ALD n°8.</p>
+      <p>Je sollicite un <strong>fond d\'œil annuel</strong> dans le cadre du dépistage de rétinopathie diabétique. Pas de plainte visuelle à ce jour.</p>
+      <p>Merci par avance pour ton compte-rendu.</p>
+    `
+  },
+  'JR-Klein': {
+    title: 'Demande d\'avis pneumologique',
+    patient: { name: 'Jean ROUSSEAU', dob: '17/11/1953', age: 72 },
+    date: '07 avril 2026',
+    recipient: { name: 'Dr Markus KLEIN', spec: 'Pneumologue', addr: 'Hôpital Bichat-Claude-Bernard<br/>46 rue Henri Huchard, 75018 Paris' },
+    motif: 'Bilan pneumologique après exacerbation BPCO',
+    body: `
+      <p>Cher confrère,</p>
+      <p>Je te prie de bien vouloir revoir Monsieur Jean Rousseau, <strong>72 ans</strong>, BPCO stade III connue (ex-fumeur 40 PA), pour <strong>bilan post-exacerbation</strong>.</p>
+      <p>Épisode d\'exacerbation infectieuse en mars 2026, traité par antibiothérapie et corticothérapie courte avec bonne évolution clinique.</p>
+      <p>Je sollicite un <strong>bilan fonctionnel respiratoire</strong> et un avis sur l\'adaptation éventuelle du traitement de fond.</p>
+      <p>Bien confraternellement,</p>
+    `
+  }
+};
+
+function buildLettre(key) {
+  const lt = LET_DATA[key];
+  if (!lt) return '<p style="color:var(--ink-60);">Document non disponible.</p>';
+  return `
+    <div class="rx-doc cr-doc">
+      ${RX_HEAD_HTML}
+      <div class="rx-meta" style="align-items:flex-start;">
+        <div class="patient-info">
+          <div class="pname-doc" style="font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-60);">Destinataire</div>
+          <div class="pinfo" style="margin-top:6px;"><strong style="color:var(--ink);font-size:16px;">${lt.recipient.name}</strong><br/>${lt.recipient.spec}<br/>${lt.recipient.addr}</div>
+        </div>
+        ${dateBlock(lt.date)}
+      </div>
+      <div style="margin:10px 0 18px;padding:10px 14px;background:var(--blue-50);border-radius:8px;font-size:13px;color:var(--blue);">
+        <strong>Objet :</strong> ${lt.motif}<br/>
+        <strong>Patient :</strong> ${lt.patient.name} — ${lt.patient.age} ans
+      </div>
+      <div style="font-size:15px;line-height:1.7;color:var(--ink);">${lt.body}</div>
+      <div class="rx-footer">
+        <div class="rx-mention">Envoyé par MSSanté · accusé de réception attendu sous 24 h.</div>
+        ${signatureBlock()}
+      </div>
+    </div>
+  `;
+}
+
+/* ===== Patient dossier data ===== */
+const PATIENT_DATA = {
+  MD: {
+    name: 'Marie DUBOIS', dossier: '2024-0481', gender: '♀', age: 58, dob: '14/03/1968',
+    addr: '24 rue Saint-Maur, 75011 Paris', tel: '06 14 22 87 53', email: 'marie.dubois@orange.fr',
+    nir: '2 68 03 75 112 087 / 21', mutuelle: 'MGEN · contrat 88143-A',
+    tags: [{ t: 'HTA', k: 'chr' }, { t: 'Dyslipidémie', k: 'chr' }, { t: 'Suivi trimestriel', k: 'suivi' }],
+    quick: [{ v: '14', l: 'CONSULT.' }, { v: '4', l: 'ALD' }, { v: '12', l: 'ANS SUIVI' }],
+    summary: "Patiente <strong>HTA équilibrée</strong> sous Ramipril depuis 14 mois (cible TA &lt; 140/90 atteinte). Signale depuis 3 semaines des palpitations vespérales en décubitus + dyspnée d'effort modérée — Holter ECG prescrit, adressage cardio en cours. Observance et auto-surveillance excellentes. Prochain contrôle à 15 j.",
+    treatment: [
+      { mol: 'Ramipril 5 mg', pos: '1 cp/j depuis 02/2025' },
+      { mol: 'Atorvastatine 20 mg', pos: '1 cp/soir depuis 11/2023' },
+      { mol: 'Aspegic 75 mg', pos: '1 sachet/j (prévention) depuis 03/2024' }
+    ],
+    atcd: ['HTA depuis 2018', 'Dyslipidémie depuis 2021', 'Cholécystectomie 2014', 'Allergie : Pénicilline (urticaire)', 'Mère : AVC à 71 ans', 'Père : IDM à 68 ans'],
+    vitals: [
+      { l: 'TA', v: '138/82', u: 'mmHg', trd: '+2 vs visite N-1' },
+      { l: 'FC', v: '78', u: 'bpm', trd: 'stable' },
+      { l: 'IMC', v: '24,9', u: 'kg/m²', trd: 'stable' },
+      { l: 'HbA1c', v: '5,4', u: '%', trd: 'normal' }
+    ],
+    chart: { type: 'TA systolique · 12 derniers mois', data: [148, 145, 142, 144, 141, 139, 140, 137, 138, 136, 139, 138], min: 120, max: 160 },
+    timeline: [
+      { d: '11/04/2026', k: '', t: 'Consultation suivi HTA', s: "Palpitations vespérales et dyspnée d'effort — Holter ECG prescrit, adressage Dr Lévy." },
+      { d: '14/01/2026', k: 'mint', t: 'Bilan biologique', s: 'NFS, iono, créatininémie, bilan lipidique — résultats normaux.' },
+      { d: '08/01/2026', k: '', t: 'Renouvellement traitement', s: 'Ramipril 5 mg · Atorvastatine 20 mg, 3 mois.' },
+      { d: '12/10/2025', k: '', t: 'Consultation suivi HTA', s: 'TA 142/86 — adaptation observance.' },
+      { d: '03/07/2025', k: 'orange', t: 'Cs urgente', s: 'Crise hypertensive 168/102 — adaptation Ramipril.' },
+      { d: '15/04/2025', k: '', t: 'Consultation annuelle', s: 'Bilan annuel complet, vaccin grippe.' }
+    ],
+    docs: [
+      { d: '11/04', t: 'Ordonnance Ramipril + Holter', s: 'signée' },
+      { d: '11/04', t: 'Lettre Dr Lévy (cardio)', s: 'envoyée' },
+      { d: '11/04', t: 'CR consultation suivi HTA', s: 'signé' },
+      { d: '14/01', t: 'Résultats biologiques', s: 'archivé' },
+      { d: '08/01', t: 'Ordonnance renouvellement', s: 'signée' }
+    ]
+  },
+  PG: {
+    name: 'Pierre GAUTHIER', dossier: '2018-1142', gender: '♂', age: 67, dob: '02/09/1958',
+    addr: '8 bd Richard-Lenoir, 75011 Paris', tel: '06 88 14 22 09', email: 'p.gauthier@gmail.com',
+    nir: '1 58 09 75 113 091 / 18', mutuelle: 'Harmonie · contrat 12894-B',
+    tags: [{ t: 'Diabète T2', k: 'chr' }, { t: 'Dyslipidémie', k: 'chr' }, { t: 'ALD n°8', k: 'suivi' }],
+    quick: [{ v: '34', l: 'CONSULT.' }, { v: '8', l: 'ANS SUIVI' }, { v: '7,2', l: 'HbA1c %' }],
+    summary: "Diabète T2 sous Metformine bithérapie. <strong>HbA1c 7,2 %</strong> ce jour (cible &lt; 7 %). Ajout statine envisagé compte tenu du LDL à 1,12 g/L. Fond d'œil annuel programmé. Observance excellente. Pas de complication micro/macro à ce jour.",
+    treatment: [
+      { mol: 'Metformine 1000 mg', pos: '× 2/j depuis 04/2018' },
+      { mol: 'Atorvastatine 20 mg', pos: '1 cp/soir nouvellement prescrit' },
+      { mol: 'Bandelettes glycémie', pos: 'auto-surveillance matin' }
+    ],
+    atcd: ['Diabète type 2 depuis 2018', 'Dyslipidémie depuis 2020', 'Tabagisme sevré 2010 (15 PA)', 'Pas d\'antécédent CV personnel', 'Père : diabète T2'],
+    vitals: [
+      { l: 'TA', v: '132/78', u: 'mmHg', trd: 'stable' },
+      { l: 'FC', v: '72', u: 'bpm', trd: 'stable' },
+      { l: 'IMC', v: '27,8', u: 'kg/m²', trd: '−0,3' },
+      { l: 'HbA1c', v: '7,2', u: '%', trd: '+0,2', warn: true }
+    ],
+    chart: { type: 'HbA1c · 24 derniers mois', data: [7.6, 7.5, 7.4, 7.2, 7.1, 7.0, 6.9, 7.0, 7.1, 7.0, 7.1, 7.2], min: 6, max: 8.5 },
+    timeline: [
+      { d: '11/04/2026', k: '', t: 'Bilan trimestriel diabète', s: 'HbA1c 7,2 % — ajout statine, fond d\'œil programmé.' },
+      { d: '08/04/2026', k: '', t: 'Lettre Dr Rossi (ophta)', s: 'Demande de fond d\'œil annuel.' },
+      { d: '11/01/2026', k: 'mint', t: 'HbA1c, lipidique, créat', s: 'Tous résultats archivés.' },
+      { d: '12/10/2025', k: '', t: 'Consultation suivi', s: 'HbA1c 7,0 % — maintien Metformine.' },
+      { d: '13/07/2025', k: '', t: 'Consultation suivi', s: 'Renouvellement bandelettes.' }
+    ],
+    docs: [
+      { d: '11/04', t: 'Ordonnance Metformine + Atorvastatine', s: 'envoyée' },
+      { d: '11/04', t: 'CR bilan trimestriel', s: 'à relire' },
+      { d: '08/04', t: 'Lettre Dr Rossi (ophta)', s: 'envoyée' },
+      { d: '11/01', t: 'Bilan biologique', s: 'archivé' }
+    ]
+  },
+  LB: {
+    name: 'Lucas BERNARD', dossier: '2022-0203', gender: '♂', age: 34, dob: '21/06/1991',
+    addr: '102 rue Oberkampf, 75011 Paris', tel: '07 14 88 22 03', email: 'lucas.bernard91@gmail.com',
+    nir: '1 91 06 75 114 022 / 03', mutuelle: 'Alan · contrat AL-77821',
+    tags: [{ t: 'Asthme', k: 'chr' }, { t: 'Annuel', k: 'suivi' }],
+    quick: [{ v: '4', l: 'CONSULT.' }, { v: '3', l: 'ANS SUIVI' }, { v: '540', l: 'PEAK-FLOW' }],
+    summary: "Asthme allergique connu depuis l'enfance, <strong>bien contrôlé</strong> sous Sérétide. 1 exacerbation modérée dans l'année (printemps, pollens). Peak-flow à 93 % du théorique. Plan d'action écrit remis et compris. Pas de réveil nocturne, activité physique normale.",
+    treatment: [
+      { mol: 'Sérétide Diskus 250/50', pos: '1 inhalation × 2/j depuis 2020' },
+      { mol: 'Ventoline 100 µg', pos: '2 bouffées si gêne (en moyenne 2×/sem.)' }
+    ],
+    atcd: ['Asthme allergique depuis l\'enfance', 'Rhinite allergique (pollens, acariens)', 'Pas d\'allergie médicamenteuse'],
+    vitals: [
+      { l: 'TA', v: '118/72', u: 'mmHg' },
+      { l: 'FC', v: '64', u: 'bpm' },
+      { l: 'IMC', v: '22,4', u: 'kg/m²' },
+      { l: 'Peak-flow', v: '540', u: 'L/min' }
+    ],
+    chart: { type: 'Peak-flow · 12 derniers mois', data: [535, 540, 530, 525, 510, 480, 520, 535, 540, 545, 540, 540], min: 400, max: 600 },
+    timeline: [
+      { d: '11/04/2026', k: '', t: 'Renouvellement traitement', s: 'Sérétide + Ventoline 6 mois, plan d\'action.' },
+      { d: '15/03/2026', k: 'orange', t: 'Cs exacerbation modérée', s: 'Pollens — Solupred 5j, retour à l\'état de base.' },
+      { d: '12/04/2025', k: '', t: 'Cs annuelle', s: 'Bilan annuel asthme — bon contrôle.' }
+    ],
+    docs: [
+      { d: '11/04', t: 'Ordonnance Sérétide + Ventoline', s: 'envoyée' },
+      { d: '11/04', t: 'CR renouvellement asthme', s: 'signé' },
+      { d: '15/03', t: 'Ordonnance Solupred', s: 'envoyée' }
+    ]
+  },
+  SM: {
+    name: 'Sophie MARTINEZ', dossier: '2026-0214', gender: '♀', age: 41, dob: '05/12/1984',
+    addr: '47 rue de Charonne, 75011 Paris', tel: '06 47 88 14 22', email: 'sophie.martinez@laposte.net',
+    nir: '2 84 12 75 115 047 / 09', mutuelle: 'Aon · contrat AO-44129',
+    tags: [{ t: 'Lombalgie aiguë', k: '' }, { t: 'Nouveau patient', k: 'suivi' }],
+    quick: [{ v: '1', l: 'CONSULT.' }, { v: '1', l: 'JOUR' }, { v: '6/10', l: 'EVA' }],
+    summary: "Première visite. <strong>Lombalgie aiguë post-effort</strong> (port de charges). Examen neurologique normal, Lasègue négatif, pas de drapeau rouge. Prise en charge antalgique + kinésithérapie + arrêt de travail 5 j. Réévaluation à J15.",
+    treatment: [
+      { mol: 'Paracétamol 1 g', pos: '× 4/j si douleur, 15 j' },
+      { mol: 'Tramadol 50 mg', pos: 'si résistant au paracétamol, 7 j' }
+    ],
+    atcd: ['Pas d\'antécédent médical notable', 'Non-fumeuse', 'Pas d\'allergie connue'],
+    vitals: [
+      { l: 'TA', v: '124/76', u: 'mmHg' },
+      { l: 'FC', v: '76', u: 'bpm' },
+      { l: 'IMC', v: '23,1', u: 'kg/m²' },
+      { l: 'EVA', v: '6', u: '/10', warn: true }
+    ],
+    chart: { type: 'Évolution EVA (estimée)', data: [6, 5, 4, 3, 3, 2, 2, 1, 1, 1, 0, 0], min: 0, max: 10 },
+    timeline: [
+      { d: '10/04/2026', k: '', t: 'Première consultation', s: 'Lombalgies aiguës post-effort.' },
+      { d: '10/04/2026', k: '', t: 'Lettre M. Faure (kiné)', s: 'Prescription 10 séances rééducation.' }
+    ],
+    docs: [
+      { d: '10/04', t: 'Ordonnance antalgique + AT', s: 'envoyée' },
+      { d: '10/04', t: 'CR première consultation', s: 'signé' },
+      { d: '10/04', t: 'Lettre M. Faure (kiné)', s: 'envoyée' }
+    ]
+  },
+  EM: {
+    name: 'Émilie MOREAU', dossier: '2021-0789', gender: '♀', age: 29, dob: '08/02/1997',
+    addr: '15 rue Sedaine, 75011 Paris', tel: '06 22 14 88 47', email: 'emilie.moreau@gmail.com',
+    nir: '2 97 02 75 116 015 / 14', mutuelle: 'MAAF · contrat MA-99012',
+    tags: [{ t: 'Grossesse 26 SA', k: 'suivi' }, { t: 'G2P1', k: '' }],
+    quick: [{ v: '8', l: 'CONSULT.' }, { v: '26', l: 'SA' }, { v: '+7', l: 'KG' }],
+    summary: "Grossesse spontanée, simple, <strong>26 SA</strong>. G2P1. Évolution favorable. Échographie morphologique programmée à 22 SA chez Dr Nguyen. Bilan du 6ᵉ mois en cours. BdC réguliers, BdT normaux, mouvements actifs ressentis.",
+    treatment: [
+      { mol: 'Acide folique 0,4 mg', pos: '1 cp/j jusqu\'à 32 SA' }
+    ],
+    atcd: ['G2P1 (premier enfant né en 2022)', 'Pas d\'antécédent médical', 'Vaccinations à jour'],
+    vitals: [
+      { l: 'TA', v: '118/72', u: 'mmHg' },
+      { l: 'Poids', v: '64', u: 'kg', trd: '+7 kg' },
+      { l: 'HU', v: '24', u: 'cm' },
+      { l: 'BdC', v: '142', u: 'bpm' }
+    ],
+    chart: { type: 'Prise de poids · grossesse', data: [57, 57.5, 58, 58.5, 59, 60, 61, 62, 62.5, 63, 63.5, 64], min: 55, max: 80 },
+    timeline: [
+      { d: '10/04/2026', k: '', t: 'Cs suivi grossesse 26 SA', s: 'Tout va bien — bilan 6ᵉ mois prescrit.' },
+      { d: '10/04/2026', k: '', t: 'Lettre Dr Nguyen (radio)', s: 'Demande écho morphologique 22-24 SA.' },
+      { d: '10/03/2026', k: '', t: 'Cs suivi grossesse 22 SA', s: 'HU 20 cm, TA OK.' },
+      { d: '10/02/2026', k: '', t: 'Cs suivi grossesse 18 SA', s: 'Bilan + déclaration grossesse.' }
+    ],
+    docs: [
+      { d: '10/04', t: 'Ordonnance acide folique + bilan', s: 'envoyée' },
+      { d: '10/04', t: 'CR cs suivi 26 SA', s: 'signé' },
+      { d: '10/04', t: 'Lettre Dr Nguyen', s: 'en attente' }
+    ]
+  },
+  JR: {
+    name: 'Jean ROUSSEAU', dossier: '2015-0093', gender: '♂', age: 72, dob: '17/11/1953',
+    addr: '5 rue de la Roquette, 75011 Paris', tel: '01 43 57 14 22', email: '—',
+    nir: '1 53 11 75 117 005 / 02', mutuelle: 'CCMO · contrat CC-44788',
+    tags: [{ t: 'BPCO', k: 'chr' }, { t: 'HTA', k: 'chr' }, { t: 'ALD n°14', k: 'suivi' }],
+    quick: [{ v: '42', l: 'CONSULT.' }, { v: '11', l: 'ANS SUIVI' }, { v: 'III', l: 'BPCO STADE' }],
+    summary: "BPCO stade III sous bronchodilatateurs. <strong>Exacerbation aiguë</strong> traitée à domicile (visite longue le 10/04). Évolution clinique favorable attendue. Ex-fumeur 40 PA sevré depuis 2019. ALD n° 14. Adressage pneumo programmé après J10.",
+    treatment: [
+      { mol: 'Spiriva 18 µg', pos: '1 inhalation/j' },
+      { mol: 'Symbicort 200/6', pos: '× 2/j' },
+      { mol: 'Amoxicilline 1 g (cure)', pos: '× 2/j, 7 j' },
+      { mol: 'Prednisolone 40 mg (cure)', pos: '5 j' }
+    ],
+    atcd: ['BPCO stade III depuis 2017', 'HTA depuis 2009', 'Ex-tabagisme 40 PA, sevré 2019', '3 exacerbations dans l\'année'],
+    vitals: [
+      { l: 'TA', v: '142/82', u: 'mmHg' },
+      { l: 'SpO₂', v: '92', u: '%', warn: true },
+      { l: 'FR', v: '22', u: '/min', warn: true },
+      { l: 'T°', v: '38,1', u: '°C', warn: true }
+    ],
+    chart: { type: 'VEMS · 24 derniers mois', data: [58, 56, 55, 54, 54, 52, 51, 50, 48, 50, 51, 49], min: 30, max: 80 },
+    timeline: [
+      { d: '10/04/2026', k: 'orange', t: 'Visite longue · exacerbation BPCO', s: 'Antibiothérapie + corticothérapie.' },
+      { d: '07/04/2026', k: '', t: 'Lettre Dr Klein (pneumo)', s: 'Bilan post-exacerbation prévu.' },
+      { d: '04/02/2026', k: '', t: 'Cs suivi BPCO', s: 'État stable, renouvellement.' },
+      { d: '12/11/2025', k: 'orange', t: 'Exacerbation', s: 'Cure antibio 7 j, évolution OK.' }
+    ],
+    docs: [
+      { d: '10/04', t: 'Ordonnance antibio + cortico', s: 'à valider' },
+      { d: '10/04', t: 'CR visite à domicile', s: 'à relire' },
+      { d: '07/04', t: 'Lettre Dr Klein (pneumo)', s: 'envoyée' }
+    ]
+  },
+  AP: {
+    name: 'Antoine PETIT', dossier: '2019-0567', gender: '♂', age: 52, dob: '23/04/1973',
+    addr: '92 rue de la Folie-Méricourt, 75011 Paris', tel: '06 18 22 47 88', email: 'antoine.petit@free.fr',
+    nir: '1 73 04 75 118 092 / 14', mutuelle: 'Harmonie · contrat 18249-A',
+    tags: [{ t: 'Post-IDM', k: 'chr' }, { t: 'ALD n°5', k: 'suivi' }],
+    quick: [{ v: '12', l: 'CONSULT.' }, { v: '6', l: 'MOIS POST-IDM' }, { v: '62', l: 'FC bpm' }],
+    summary: "IDM antérieur stenté (IVA proximale) en octobre 2025. <strong>6 mois post-IDM, asymptomatique.</strong> Réadaptation cardiaque achevée. Activité physique reprise. Bithérapie antiagrégante poursuivie jusqu'à 12 mois. Synthèse adressée au Dr Lévy.",
+    treatment: [
+      { mol: 'Aspirine 75 mg + Clopidogrel 75 mg', pos: 'bithérapie 12 mois' },
+      { mol: 'Atorvastatine 80 mg', pos: '1 cp/soir' },
+      { mol: 'Ramipril 5 mg', pos: '1 cp/j' },
+      { mol: 'Bisoprolol 2,5 mg', pos: '1 cp/j' }
+    ],
+    atcd: ['IDM antérieur stenté IVA prox 10/2025', 'Dyslipidémie', 'Ex-fumeur 20 PA, sevré post-IDM', 'Père : IDM à 58 ans'],
+    vitals: [
+      { l: 'TA', v: '124/76', u: 'mmHg' },
+      { l: 'FC', v: '62', u: 'bpm' },
+      { l: 'IMC', v: '24,2', u: 'kg/m²' },
+      { l: 'LDL', v: '0,68', u: 'g/L' }
+    ],
+    chart: { type: 'LDL · 12 derniers mois', data: [1.42, 1.38, 1.20, 1.05, 0.92, 0.85, 0.78, 0.74, 0.72, 0.70, 0.69, 0.68], min: 0.5, max: 1.6 },
+    timeline: [
+      { d: '09/04/2026', k: '', t: 'Bilan 6 mois post-IDM', s: 'Asymptomatique, traitement optimal.' },
+      { d: '09/04/2026', k: '', t: 'Lettre Dr Lévy (cardio)', s: 'Synthèse 6 mois envoyée.' },
+      { d: '15/01/2026', k: '', t: 'Bilan 3 mois post-IDM', s: 'Évolution favorable.' },
+      { d: '12/10/2025', k: 'orange', t: 'Hospitalisation IDM', s: 'Stent IVA prox · sortie J5.' }
+    ],
+    docs: [
+      { d: '09/04', t: 'CR bilan 6 mois post-IDM', s: 'signé' },
+      { d: '09/04', t: 'Lettre Dr Lévy (cardio)', s: 'envoyée' },
+      { d: '15/01', t: 'CR bilan 3 mois', s: 'archivé' }
+    ]
+  },
+  CL: {
+    name: 'Camille LEROY', dossier: '2024-0612', gender: '♀', age: 22, dob: '14/07/2003',
+    addr: '38 rue de la Folie-Méricourt, 75011 Paris', tel: '06 88 22 14 47', email: 'camille.leroy@gmail.com',
+    nir: '2 03 07 75 119 038 / 11', mutuelle: 'Étudiante LMDE · LM-22041',
+    tags: [{ t: 'Aucun suivi', k: '' }],
+    quick: [{ v: '2', l: 'CONSULT.' }, { v: '1', l: 'AN SUIVI' }, { v: '—', l: 'PATHO.' }],
+    summary: "Patiente jeune, en parfaite santé. <strong>Consultations ponctuelles uniquement.</strong> Pas de pathologie chronique, vaccinations à jour. Certificat médical de non contre-indication à la course à pied en compétition délivré le 09/04.",
+    treatment: [{ mol: 'Pas de traitement chronique', pos: '—' }],
+    atcd: ['Aucun antécédent médical', 'Non-fumeuse', 'Sport régulier (course à pied)'],
+    vitals: [
+      { l: 'TA', v: '116/70', u: 'mmHg' },
+      { l: 'FC', v: '64', u: 'bpm' },
+      { l: 'IMC', v: '21,2', u: 'kg/m²' },
+      { l: 'SpO₂', v: '99', u: '%' }
+    ],
+    chart: { type: 'FC repos · 12 derniers mois', data: [68, 66, 65, 64, 64, 63, 63, 64, 64, 64, 64, 64], min: 50, max: 90 },
+    timeline: [
+      { d: '09/04/2026', k: '', t: 'Certificat sport', s: 'Aptitude course à pied en compétition.' },
+      { d: '14/06/2025', k: '', t: 'Consultation ponctuelle', s: 'Rhinopharyngite — résolution spontanée.' }
+    ],
+    docs: [
+      { d: '09/04', t: 'Certificat médical sport', s: 'signé' },
+      { d: '14/06', t: 'CR rhinopharyngite', s: 'archivé' }
+    ]
+  }
+};
+
+function chartSVG(chart) {
+  const w = 460, h = 110, pad = 8;
+  const range = chart.max - chart.min;
+  const pts = chart.data.map((v, i) => {
+    const x = pad + (i / (chart.data.length - 1)) * (w - 2 * pad);
+    const y = h - pad - ((v - chart.min) / range) * (h - 2 * pad);
+    return [x, y];
+  });
+  const path = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const area = path + ` L${pts[pts.length - 1][0]},${h - pad} L${pts[0][0]},${h - pad} Z`;
+  const dots = pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="#0B3D91"/>`).join('');
+  return `
+    <svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0B3D91" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#0B3D91" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="${area}" fill="url(#g1)"/>
+      <path d="${path}" fill="none" stroke="#0B3D91" stroke-width="1.8"/>
+      ${dots}
+    </svg>
+  `;
+}
+
+function buildPatient(key) {
+  const p = PATIENT_DATA[key];
+  if (!p) return '<p style="color:var(--ink-60);">Patient introuvable.</p>';
+  return `
+    <div class="patient-doc">
+      <div class="pat-header">
+        <div class="pat-avatar-xl">${key}</div>
+        <div class="pat-id">
+          <div class="pname-xl">${p.name}</div>
+          <div class="pmeta-xl">${p.age} ans · ${p.gender} · N° ${p.dossier}</div>
+          <div class="pat-tags-row">${p.tags.map(t => `<span class="ptag ${t.k}">${t.t}</span>`).join('')}</div>
+        </div>
+        <div class="pat-quick">
+          ${p.quick.map(q => `<div class="qstat"><div class="qval">${q.v}</div><div class="qlbl">${q.l}</div></div>`).join('')}
+        </div>
+      </div>
+
+      <div class="ai-summary">
+        <div class="ai-lbl">Synthèse IA · mise à jour 11/04 14:32</div>
+        <div>${p.summary}</div>
+      </div>
+
+      <div class="pat-grid">
+        <div class="pat-card">
+          <h5>Identité &amp; couverture</h5>
+          <ul class="pat-list">
+            <li><span class="k">Né(e) le</span><span class="v">${p.dob}</span></li>
+            <li><span class="k">Adresse</span><span class="v">${p.addr}</span></li>
+            <li><span class="k">Téléphone</span><span class="v">${p.tel}</span></li>
+            <li><span class="k">Email</span><span class="v">${p.email}</span></li>
+            <li><span class="k">N° Sécurité Sociale</span><span class="v" style="font-family:'JetBrains Mono',monospace;font-size:12px;">${p.nir}</span></li>
+            <li><span class="k">Mutuelle</span><span class="v">${p.mutuelle}</span></li>
+          </ul>
+        </div>
+
+        <div class="pat-card">
+          <h5>Constantes ce jour <span class="meta">${p.timeline[0].d}</span></h5>
+          <div class="vitals-grid">
+            ${p.vitals.map(v => `
+              <div class="vital">
+                <div class="lbl">${v.l}</div>
+                <div class="val">${v.v}<span class="u">${v.u}</span></div>
+                ${v.trd ? `<div class="trd ${v.warn ? 'warn' : ''}">${v.trd}</div>` : ''}
+              </div>
+            `).join('')}
+          </div>
+          <div style="margin-top:14px;font-size:11px;color:var(--ink-60);letter-spacing:0.08em;text-transform:uppercase;">${p.chart.type}</div>
+          ${chartSVG(p.chart)}
+        </div>
+
+        <div class="pat-card">
+          <h5>Traitement en cours</h5>
+          <ul class="pat-list">
+            ${p.treatment.map(t => `<li><span class="k" style="color:var(--ink);font-weight:500;">${t.mol}</span><span class="v"><span class="sub">${t.pos}</span></span></li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="pat-card">
+          <h5>Antécédents &amp; allergies</h5>
+          <ul class="pat-list">
+            ${p.atcd.map(a => `<li><span class="k">•</span><span class="v" style="text-align:left;flex:1;margin-left:8px;">${a}</span></li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="pat-card" style="grid-column: 1 / -1;">
+          <h5>Historique des consultations</h5>
+          <div class="timeline">
+            ${p.timeline.map(t => `
+              <div class="tl-item ${t.k || ''}">
+                <div class="tl-dot"></div>
+                <div class="tl-body">
+                  <div class="tl-date">${t.d}</div>
+                  <div class="tl-title">${t.t}</div>
+                  <div class="tl-detail">${t.s}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="pat-card" style="grid-column: 1 / -1;">
+          <h5>Documents générés <span class="meta">${p.docs.length} document(s)</span></h5>
+          <ul class="pat-list">
+            ${p.docs.map(d => `<li><span class="k">${d.d}</span><span class="v" style="flex:1;text-align:left;margin-left:14px;">${d.t}</span><span class="v" style="color:var(--mint);text-transform:uppercase;letter-spacing:0.08em;font-size:11px;">${d.s}</span></li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openDoc(kind, key) {
+  const modal = document.getElementById('docModal');
+  const title = document.getElementById('modalTitle');
+  const body = document.getElementById('modalBody');
+  modal.classList.toggle('patient-modal', kind === 'pat');
+  let label = 'DOCUMENT';
+  let html = '';
+  if (kind === 'ord') { label = 'ORDONNANCE'; html = buildPrescription(key); }
+  else if (kind === 'cr') { label = 'COMPTE-RENDU'; html = buildCompteRendu(key); }
+  else if (kind === 'let') { label = 'LETTRE D\'ADRESSAGE'; html = buildLettre(key); }
+  else if (kind === 'pat') { label = 'DOSSIER PATIENT'; html = buildPatient(key); }
+  title.innerHTML = `${label} <span class="ai-pill">IA · synthèse à jour</span>`;
+  body.innerHTML = html;
+  body.scrollTop = 0;
+  modal.classList.add('visible');
+}
+function closeDoc() { document.getElementById('docModal').classList.remove('visible'); }
+document.getElementById('modalClose').addEventListener('click', closeDoc);
+document.getElementById('docModal').addEventListener('click', (e) => {
+  if (e.target.id === 'docModal') closeDoc();
+});
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDoc(); });
+
+// Wire rows: detect kind by the row's class, key by patient initials in pavatar
+document.querySelectorAll('.list-row.ord:not(.head), .list-row.cr:not(.head), .list-row.let:not(.head), .list-row.pat:not(.head)').forEach(row => {
+  const kind = row.classList.contains('ord') ? 'ord'
+             : row.classList.contains('cr')  ? 'cr'
+             : row.classList.contains('pat') ? 'pat'
+             : 'let';
+  const avatar = row.querySelector('.pavatar');
+  if (!avatar) return;
+  const initials = avatar.textContent.trim();
+  // For lettres, key is "INITIALS-Recipient" — derive from recipient strong
+  let key = initials;
+  if (kind === 'let') {
+    const recipStrong = row.querySelector('div:nth-child(4) strong');
+    if (recipStrong) {
+      const recipName = recipStrong.textContent;
+      // Map: "Dr Lévy" -> "Lévy", "M. Faure" -> "Faure", etc.
+      const last = recipName.replace(/^(Dr|M\.|Mme|Pr)\s+/, '').split(',')[0].trim();
+      key = `${initials}-${last}`;
+    }
+  }
+  row.addEventListener('click', (e) => {
+    if (e.target.closest('.row-actions')) return;
+    openDoc(kind, key);
+  });
+});
+
+/* ===== Login flow ===== */
+const loginOverlay = document.getElementById('loginOverlay');
+const loginForm = document.getElementById('loginForm');
+const cpsBtn = document.getElementById('cpsBtn');
+const cpsReader = document.getElementById('cpsReader');
+const togglePwd = document.getElementById('togglePwd');
+const loginPwd = document.getElementById('loginPwd');
+
+// Tabs (visual only)
+document.querySelectorAll('.login-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.login-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    if (tab.dataset.tab === 'cps') {
+      cpsBtn.click();
+      // re-activate the email tab so the user sees the flow again next time
+      setTimeout(() => {
+        document.querySelectorAll('.login-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'email'));
+      }, 100);
+    }
+  });
+});
+
+togglePwd?.addEventListener('click', () => {
+  if (loginPwd.type === 'password') { loginPwd.type = 'text'; togglePwd.textContent = 'Masquer'; }
+  else { loginPwd.type = 'password'; togglePwd.textContent = 'Afficher'; }
+});
+
+function enterApp() {
+  loginOverlay.classList.add('hidden');
+  setTimeout(() => { loginOverlay.style.display = 'none'; play(); }, 550);
+}
+
+loginForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  enterApp();
+});
+
+cpsBtn?.addEventListener('click', () => {
+  cpsReader.classList.add('visible');
+  setTimeout(() => {
+    cpsReader.classList.remove('visible');
+    enterApp();
+  }, 2200);
+});
+
+/* Auto-play on load — only when login is dismissed */
+// (the original `setTimeout(play, 400)` below is removed; enterApp() handles it)
+</script>
+</body>
+</html>
